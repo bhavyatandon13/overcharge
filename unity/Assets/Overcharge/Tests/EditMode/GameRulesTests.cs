@@ -76,6 +76,43 @@ namespace Overcharge.Tests
         }
 
         [Test]
+        public void Garage_SparkAndBrickFree_ViperLockedUntilBought()
+        {
+            PlayerPrefs.DeleteAll();
+            Assert.IsTrue(GameSession.IsUnlocked(0));
+            Assert.IsTrue(GameSession.IsUnlocked(1));
+            Assert.IsFalse(GameSession.IsUnlocked(2));
+            Assert.IsFalse(GameSession.TryBuy(2), "no coins yet");
+            GameSession.NewRun();
+            for (int i = 0; i < 4; i++) GameSession.Finish(1, 120f, 40f, 0, 0, 0, false, 125f); // wins earn coins
+            int before = GameSession.Coins;
+            Assert.GreaterOrEqual(before, 250);
+            Assert.IsTrue(GameSession.TryBuy(2));
+            Assert.AreEqual(before - 250, GameSession.Coins);
+            Assert.IsTrue(GameSession.IsUnlocked(2));
+            GameSession.SelectedCar = 2;
+            Assert.AreEqual(2, GameSession.SelectedCar);
+            GameSession.NewRun();
+            PlayerPrefs.DeleteAll();
+        }
+
+        [Test]
+        public void Cars_HaveTheirIntendedCharacter()
+        {
+            var spark = CarCatalog.Cars[0]; var brick = CarCatalog.Cars[1]; var viper = CarCatalog.Cars[2];
+            Assert.Greater(viper.maxSpeed, spark.maxSpeed);
+            Assert.Greater(spark.maxSpeed, brick.maxSpeed);
+            Assert.Greater(brick.mass, spark.mass);
+            Assert.Greater(spark.mass, viper.mass);
+            Assert.Less(viper.gripNormal, spark.gripNormal, "Viper is the slippery one");
+            Assert.AreEqual(250, viper.price);
+            foreach (var c in CarCatalog.Cars)
+            {
+                Assert.That(c.speedBar, Is.InRange(0f, 1f)); Assert.That(c.weightBar, Is.InRange(0f, 1f));
+            }
+        }
+
+        [Test]
         public void Challenge_Types_AreTheAllowedOnes()
         {
             var rng = new System.Random(1);

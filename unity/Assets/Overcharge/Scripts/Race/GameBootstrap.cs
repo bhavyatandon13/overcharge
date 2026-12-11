@@ -74,7 +74,8 @@ namespace Overcharge
             {
                 bool isPlayer = slot == playerSlot;
                 string kname = isPlayer ? "You" : Rivals[rival].name;
-                Color col = isPlayer ? new Color(1f, 0.55f, 0.1f) : Rivals[rival].color;
+                CarDef carDef = isPlayer ? CarCatalog.Get(GameSession.SelectedCar) : null; // the car picked in the Garage
+                Color col = isPlayer ? carDef.paint : Rivals[rival].color;
 
                 path.GridPose(6f + (slot / 2) * 7f, (slot % 2 == 0 ? -3.4f : 3.4f), out Vector3 gp, out Quaternion gr);
 
@@ -85,7 +86,8 @@ namespace Overcharge
                 kart.body.gameObject.AddComponent<KartBodyRelay>().kart = kart;
                 var modelRoot = new GameObject("Model").transform; modelRoot.SetParent(kartGo.transform, false);
                 kart.modelRoot = modelRoot;
-                KartVisual.Build(modelRoot, kartBase, col);
+                KartVisual.Build(modelRoot, kartBase, col, carDef);
+                if (isPlayer) CarCatalog.Apply(kart, carDef);
                 kart.Place(gp, gr);
 
                 var racer = kartGo.AddComponent<KartRacer>();
@@ -154,7 +156,19 @@ namespace Overcharge
 
             Sfx.Init(player.kart);
             var challenge = Challenge.Pick(new System.Random());
+            Hud.PreviewCar = idx => ShowCar(player, idx);   // the Garage swaps the player's car live behind its panel
             Hud.Create(Race, player, playerItems, cam, challenge);
+        }
+
+        /// <summary>Swap the player's kart to another car: new look and new handling numbers.</summary>
+        void ShowCar(KartRacer racer, int carIndex)
+        {
+            var def = CarCatalog.Get(carIndex);
+            var kart = racer.kart;
+            for (int i = kart.modelRoot.childCount - 1; i >= 0; i--) Destroy(kart.modelRoot.GetChild(i).gameObject);
+            KartVisual.Build(kart.modelRoot, kartBase, def.paint, def);
+            CarCatalog.Apply(kart, def);
+            racer.color = def.paint;
         }
     }
 }

@@ -18,6 +18,13 @@ namespace Overcharge
     {
         static Hud instance;
         public static bool UserPaused;
+        public static System.Action<int> PreviewCar;   // set by GameBootstrap: shows a car on the track behind the Garage
+
+        // Garage
+        GameObject garagePanel; int garageIndex;
+        Text garageCoins, garageName, garageBlurb, garageStatus, garageActionLabel;
+        readonly RectTransform[] garageBars = new RectTransform[4];
+        CanvasGroup safeGroup;
 
         RaceManager race; KartRacer player; KartItems items; Camera cam; Challenge challenge;
         RectTransform safe;
@@ -81,6 +88,7 @@ namespace Overcharge
 
             safe = NewRect("SafeArea", canvasGo.transform);
             Stretch(safe);
+            safeGroup = safe.gameObject.AddComponent<CanvasGroup>(); // hidden while a menu is open
 
             var TL = new Vector2(0, 1); var TC = new Vector2(0.5f, 1); var TR = new Vector2(1, 1); var C = new Vector2(0.5f, 0.5f);
             positionText = NewText("Position", safe, 110, TextAnchor.UpperLeft, TL, new Vector2(40, -20), new Vector2(520, 140));
@@ -156,6 +164,9 @@ namespace Overcharge
             AddButton("Play", welcome.transform, "PLAY", C, new Vector2(-300, -20), new Vector2(520, 130), StartRace, 76);
             AddButton("How", welcome.transform, "HOW TO PLAY", C, new Vector2(300, -20), new Vector2(520, 130), () => { howTo.SetActive(!howTo.activeSelf); Sfx.Play("click"); }, 50);
 
+            AddButton("Garage", welcome.transform, "GARAGE", C, new Vector2(0, -170), new Vector2(520, 110), OpenGarage, 56);
+            BuildGarage(canvasGo.transform);
+
             howTo = NewPanel("HowTo", welcome.transform, new Color(0, 0, 0, 0.88f));
             var hr = (RectTransform)howTo.transform;
             hr.anchorMin = hr.anchorMax = C; hr.pivot = C; hr.anchoredPosition = new Vector2(0, -80); hr.sizeDelta = new Vector2(1500, 760);
@@ -194,7 +205,116 @@ namespace Overcharge
             rotateOverlay.SetActive(false);
 
             if (GameSession.SkipWelcome) { welcome.SetActive(false); race.BeginCountdown(); }
-            else { bestText.text = GameSession.BestScore > 0 ? "Best score  " + GameSession.BestScore : "Win races, chain overtakes, fill the Supercharge bar!"; }
+            else { bestText.text = GameSession.BestScore > 0 ? "Best score  " + GameSession.BestScore + "     Coins  " + GameSession.Coins : "Win races, chain overtakes, fill the Supercharge bar!"; }
+        }
+
+        // ----------------------------------------------------------------- garage
+        void BuildGarage(Transform canvas)
+        {
+            var TL = new Vector2(0, 1); var TC = new Vector2(0.5f, 1); var TR = new Vector2(1, 1);
+            garagePanel = NewPanel("Garage", canvas, new Color(0.02f, 0.02f, 0.08f, 0.0f)); // transparent full-screen holder
+            var side = NewPanel("GarageSide", garagePanel.transform, new Color(0.02f, 0.02f, 0.08f, 0.82f));
+            var sr = (RectTransform)side.transform;
+            sr.anchorMin = new Vector2(0, 0.5f); sr.anchorMax = new Vector2(0, 0.5f); sr.pivot = new Vector2(0, 0.5f);
+            sr.anchoredPosition = new Vector2(30, 0); sr.sizeDelta = new Vector2(900, 1000);
+
+            var title = NewText("GTitle", side.transform, 80, TextAnchor.UpperLeft, TL, new Vector2(40, -20), new Vector2(500, 100));
+            title.text = "GARAGE"; title.color = new Color(0.3f, 1f, 1f);
+            garageCoins = NewText("GCoins", side.transform, 46, TextAnchor.UpperRight, TR, new Vector2(-40, -34), new Vector2(400, 60));
+            garageCoins.color = new Color(1f, 0.9f, 0.4f);
+
+            AddButton("GPrev", side.transform, "<", TL, new Vector2(30, -130), new Vector2(110, 110), () => Browse(-1), 70);
+            AddButton("GNext", side.transform, ">", TR, new Vector2(-30, -130), new Vector2(110, 110), () => Browse(1), 70);
+            garageName = NewText("GName", side.transform, 100, TextAnchor.MiddleCenter, TC, new Vector2(0, -125), new Vector2(620, 120));
+            garageBlurb = NewText("GBlurb", side.transform, 34, TextAnchor.UpperCenter, TC, new Vector2(0, -260), new Vector2(780, 120));
+            garageBlurb.horizontalOverflow = HorizontalWrapMode.Wrap;
+            garageBlurb.color = new Color(0.85f, 0.9f, 1f);
+
+            string[] labels = { "SPEED", "ACCEL", "HANDLING", "WEIGHT" };
+            for (int i = 0; i < 4; i++)
+            {
+                float y = -410 - i * 82;
+                var lab = NewText("GBarLbl" + i, side.transform, 36, TextAnchor.MiddleLeft, TL, new Vector2(40, y), new Vector2(270, 44));
+                lab.text = labels[i];
+                var bg = NewRect("GBar" + i, side.transform);
+                bg.anchorMin = bg.anchorMax = TL; bg.pivot = TL; bg.anchoredPosition = new Vector2(320, y - 2); bg.sizeDelta = new Vector2(540, 40);
+                bg.gameObject.AddComponent<Image>().color = new Color(1, 1, 1, 0.15f);
+                var f = NewRect("Fill", bg); f.anchorMin = Vector2.zero; f.anchorMax = new Vector2(0.5f, 1); f.offsetMin = new Vector2(3, 3); f.offsetMax = new Vector2(-3, -3);
+                f.gameObject.AddComponent<Image>().color = i == 3 ? new Color(1f, 0.6f, 0.3f) : new Color(0.3f, 0.85f, 1f);
+                garageBars[i] = f;
+            }
+
+            garageStatus = NewText("GStatus", side.transform, 40, TextAnchor.MiddleCenter, TC, new Vector2(0, -770), new Vector2(800, 60));
+            var action = AddButton("GAction", side.transform, "EQUIP", TL, new Vector2(40, -850), new Vector2(520, 110), GarageAction, 52);
+            garageActionLabel = action.GetComponentInChildren<Text>();
+            AddButton("GBack", side.transform, "BACK", TR, new Vector2(-40, -850), new Vector2(260, 110), CloseGarage, 52);
+            garagePanel.SetActive(false);
+        }
+
+        void OpenGarage()
+        {
+            Sfx.Play("click");
+            garageIndex = GameSession.SelectedCar;
+            welcome.SetActive(false);
+            garagePanel.SetActive(true);
+            RefreshGarage();
+        }
+
+        void CloseGarage()
+        {
+            Sfx.Play("click");
+            PreviewCar?.Invoke(GameSession.SelectedCar);   // put the equipped car back on the track
+            garagePanel.SetActive(false);
+            welcome.SetActive(true);
+        }
+
+        void Browse(int dir)
+        {
+            Sfx.Play("click");
+            int n = CarCatalog.Cars.Length;
+            garageIndex = (garageIndex + dir + n) % n;
+            RefreshGarage();
+        }
+
+        void GarageAction()
+        {
+            int i = garageIndex;
+            if (!GameSession.IsUnlocked(i))
+            {
+                if (GameSession.TryBuy(i)) Sfx.Play("win", 0.6f); else { Sfx.Play("lose", 0.5f); RefreshGarage(); return; }
+            }
+            GameSession.SelectedCar = i;
+            Sfx.Play("pickup");
+            RefreshGarage();
+        }
+
+        void RefreshGarage()
+        {
+            var car = CarCatalog.Get(garageIndex);
+            PreviewCar?.Invoke(garageIndex);               // show it on the track behind this panel
+            garageName.text = car.name; garageName.color = car.paint;
+            garageBlurb.text = car.blurb;
+            garageCoins.text = "COINS " + GameSession.Coins;
+            garageBars[0].anchorMax = new Vector2(car.speedBar, 1);
+            garageBars[1].anchorMax = new Vector2(car.accelBar, 1);
+            garageBars[2].anchorMax = new Vector2(car.handlingBar, 1);
+            garageBars[3].anchorMax = new Vector2(car.weightBar, 1);
+
+            bool unlocked = GameSession.IsUnlocked(garageIndex);
+            bool equipped = GameSession.SelectedCar == garageIndex;
+            if (unlocked)
+            {
+                garageStatus.text = equipped ? "EQUIPPED" : "Unlocked";
+                garageStatus.color = equipped ? new Color(0.4f, 1f, 0.5f) : Color.white;
+                garageActionLabel.text = equipped ? "EQUIPPED" : "EQUIP";
+            }
+            else
+            {
+                int need = car.price - GameSession.Coins;
+                garageStatus.text = need > 0 ? "LOCKED  -  " + car.price + " coins  (" + need + " more to earn)" : "LOCKED  -  " + car.price + " coins";
+                garageStatus.color = new Color(1f, 0.7f, 0.4f);
+                garageActionLabel.text = need > 0 ? "NEED " + car.price : "BUY  " + car.price;
+            }
         }
 
         void StartRace()
@@ -218,6 +338,10 @@ namespace Overcharge
             bool portrait = Application.isMobilePlatform && Screen.height > Screen.width;
             rotateOverlay.SetActive(portrait);
             Time.timeScale = (portrait || UserPaused) ? 0f : 1f; // the race waits until the phone is in landscape
+
+            bool inMenu = welcome.activeSelf || garagePanel.activeSelf;
+            safeGroup.alpha = inMenu ? 0f : 1f;           // no race HUD behind the welcome screen or Garage
+            safeGroup.blocksRaycasts = !inMenu;
 
             foreach (var b in touchButtons) if (b.activeSelf != TouchState.Visible) b.SetActive(TouchState.Visible);
 

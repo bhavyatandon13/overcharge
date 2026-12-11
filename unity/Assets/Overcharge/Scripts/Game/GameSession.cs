@@ -45,6 +45,22 @@ namespace Overcharge
         public static int Coins { get => PlayerPrefs.GetInt("oc_coins", 0); private set => PlayerPrefs.SetInt("oc_coins", value); }
         public static float BestLap { get => PlayerPrefs.GetFloat("oc_bestlap_1", 0f); private set => PlayerPrefs.SetFloat("oc_bestlap_1", value); }
 
+        // ---- Garage: which car is picked and which are unlocked (saved in the browser) ----
+        public static int SelectedCar { get => Mathf.Clamp(PlayerPrefs.GetInt("oc_car", 0), 0, CarCatalog.Cars.Length - 1); set { PlayerPrefs.SetInt("oc_car", value); PlayerPrefs.Save(); } }
+        public static bool IsUnlocked(int car) => CarCatalog.Get(car).price == 0 || PlayerPrefs.GetInt("oc_unlocked_" + car, 0) == 1;
+
+        /// <summary>Buy a car with coins. Returns true if it is now unlocked.</summary>
+        public static bool TryBuy(int car)
+        {
+            if (IsUnlocked(car)) return true;
+            int price = CarCatalog.Get(car).price;
+            if (Coins < price) return false;
+            Coins -= price;
+            PlayerPrefs.SetInt("oc_unlocked_" + car, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
         public enum Outcome { Win, LostLife, GameOver }
 
         public class RaceResult
@@ -65,7 +81,7 @@ namespace Overcharge
             {
                 Score += r.total;
                 r.outcome = Outcome.Win;
-                r.coinsEarned = Mathf.Max(10, r.total / 20);
+                r.coinsEarned = Mathf.Max(20, r.total / 10);   // a podium is worth roughly 60-200 coins
                 Coins += r.coinsEarned;
                 if (bestLap > 0f && bestLap < 9999f && (BestLap <= 0f || bestLap < BestLap)) BestLap = bestLap;
             }
@@ -73,7 +89,7 @@ namespace Overcharge
             {
                 Lives--;
                 r.outcome = Lives <= 0 ? Outcome.GameOver : Outcome.LostLife;
-                r.coinsEarned = 5; Coins += 5;
+                r.coinsEarned = 10; Coins += 10;
             }
 
             if (Score > BestScore) { BestScore = Score; r.newBest = true; }
