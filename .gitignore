@@ -35,3 +35,6 @@ desktop.ini
 
 # Test result files
 *-results.xml
+
+# Local screenshots from SnapshotTests
+shots/

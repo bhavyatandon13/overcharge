@@ -40,14 +40,14 @@ namespace Overcharge
             rig.vcam.LookAt = rig.target;
 
             var follow = vcGo.AddComponent<CinemachineFollow>();
-            follow.FollowOffset = new Vector3(0f, 3.3f, -7.2f);
+            follow.FollowOffset = new Vector3(0f, 2.5f, -5.4f); // close and low: the kart fills the frame, speed feels faster
             var ts = follow.TrackerSettings;
             ts.BindingMode = Unity.Cinemachine.TargetTracking.BindingMode.LockToTargetWithWorldUp;
             ts.PositionDamping = new Vector3(0.25f, 0.25f, 0.15f);
             follow.TrackerSettings = ts;
 
             var composer = vcGo.AddComponent<CinemachineRotationComposer>();
-            composer.TargetOffset = new Vector3(0f, 1.1f, 3.5f);
+            composer.TargetOffset = new Vector3(0f, 1.0f, 4.5f);
             composer.Damping = new Vector2(0.2f, 0.3f);
             return rig;
         }

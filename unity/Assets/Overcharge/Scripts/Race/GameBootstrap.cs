@@ -13,6 +13,7 @@ namespace Overcharge
         [Header("Materials (assigned by SceneBuilder)")]
         public Material kartBase, road, wall, neonLeft, neonRight, ground, building, buildingNeon, centreLine;
         public Material itemBoxMat, boostPadMat, shieldMat, oilMat, glowMat, particleMat;
+        public Material kerbMat, poleMat, lampMat, lightPoolMat, signGreenMat, shadowMat, smokeMat, skidMat;
 
         [Header("Race")]
         public int laps = NeonCityData.Laps;
@@ -37,14 +38,22 @@ namespace Overcharge
 
             GameAssets.kartBase = kartBase; GameAssets.glow = glowMat; GameAssets.shield = shieldMat; GameAssets.oil = oilMat;
             GameAssets.boostPad = boostPadMat; GameAssets.itemBox = itemBoxMat; GameAssets.particle = particleMat;
+            GameAssets.lightPool = lightPoolMat; GameAssets.shadowMat = shadowMat; GameAssets.smoke = smokeMat; GameAssets.skid = skidMat;
 
-            // Sky and mood: night city.
+            // Quality tiers: phones keep the light "Mobile" settings (lower render scale, no soft shadows),
+            // laptops/desktops switch to "PC" (full resolution, soft shadows).
+            bool mobile = Application.isMobilePlatform;
+            if (!mobile && QualitySettings.names.Length > 1) QualitySettings.SetQualityLevel(1, true);
+
+            // Sky and mood: neon night. The night-sky panorama is the scene's skybox (set by SceneBuilder).
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.03f, 0.03f, 0.09f);
-            RenderSettings.fogDensity = 0.0042f;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.16f, 0.17f, 0.3f);
+            RenderSettings.fogColor = new Color(0.1f, 0.045f, 0.14f);
+            RenderSettings.fogDensity = 0.0036f;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.22f, 0.16f, 0.42f);
+            RenderSettings.ambientEquatorColor = new Color(0.32f, 0.14f, 0.3f);
+            RenderSettings.ambientGroundColor = new Color(0.05f, 0.04f, 0.07f);
 
             var slippery = new PhysicsMaterial("Slippery")
             {
@@ -59,8 +68,21 @@ namespace Overcharge
             {
                 road = road, wall = wall, neonLeft = neonLeft, neonRight = neonRight, ground = ground,
                 building = building, buildingNeon = buildingNeon, centreLine = centreLine,
+                kerb = kerbMat, pole = poleMat, lamp = lampMat, lightPool = lightPoolMat, signGreen = signGreenMat,
             }, slippery);
             TrackProps.Place(path);
+
+            // One reflection capture of the whole city so the wet road and the karts' paint reflect the neon.
+            Vector3 centre = Vector3.zero; foreach (var p in path.pos) centre += p; centre /= path.Count;
+            var probe = new GameObject("CityReflections").AddComponent<ReflectionProbe>();
+            probe.transform.position = centre + Vector3.up * 4f;
+            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
+            probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+            probe.resolution = mobile ? 64 : 128;
+            probe.size = new Vector3(900f, 300f, 900f);
+            probe.hdr = true;
+            probe.RenderProbe();
 
             // --- Race manager ---
             Race = gameObject.AddComponent<RaceManager>();
@@ -142,17 +164,20 @@ namespace Overcharge
                 cam = cg.AddComponent<Camera>();
                 cg.AddComponent<AudioListener>();
             }
-            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.clearFlags = RenderSettings.skybox != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.02f, 0.02f, 0.07f);
-            cam.farClipPlane = 600f;
+            cam.farClipPlane = 900f;
             ChaseCamera.Create(cam, player.kart);
+            CameraFx.Attach(cam, player.kart, playerItems);
 
             var sun = new GameObject("Moon").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(0.55f, 0.6f, 1f);
-            sun.intensity = 0.9f;
-            sun.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
-            sun.shadows = LightShadows.None; // cheap on phones; baked/realtime shadows come in the art pass
+            sun.color = new Color(0.6f, 0.62f, 1f);
+            sun.intensity = 0.75f;
+            sun.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
+            // Real shadows on laptops; phones use the soft blob shadow under each kart instead.
+            sun.shadows = mobile ? LightShadows.None : LightShadows.Soft;
+            sun.shadowStrength = 0.7f;
 
             Sfx.Init(player.kart);
             var challenge = Challenge.Pick(new System.Random());
