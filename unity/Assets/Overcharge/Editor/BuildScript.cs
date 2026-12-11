@@ -28,6 +28,9 @@ namespace Overcharge.EditorTools
             PlayerSettings.WebGL.dataCaching = true;
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.High);
             PlayerSettings.WebGL.template = "PROJECT:Overcharge";
+            // New version string every build: the template adds it to the file URLs so browsers never mix
+            // an old cached framework file with a new .wasm file.
+            PlayerSettings.bundleVersion = "0.2." + DateTime.UtcNow.ToString("yyyyMMddHHmm");
             // OVERCHARGE_FAST=1 gives much faster (but slower-running) builds for quick iteration; the
             // final deploy leaves it unset so the game is built for runtime speed.
             bool fast = Environment.GetEnvironmentVariable("OVERCHARGE_FAST") == "1";

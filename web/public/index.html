@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en-us">
 <head>
   <meta charset="utf-8">
@@ -50,9 +50,9 @@
     var buildUrl = "Build";
     var config = {
       arguments: [],
-      dataUrl: buildUrl + "/public.data.unityweb",
-      frameworkUrl: buildUrl + "/public.framework.js.unityweb",
-      codeUrl: buildUrl + "/public.wasm.unityweb",
+      dataUrl: buildUrl + "/public.data.unityweb?v=0.2.202612111436",
+      frameworkUrl: buildUrl + "/public.framework.js.unityweb?v=0.2.202612111436",
+      codeUrl: buildUrl + "/public.wasm.unityweb?v=0.2.202612111436",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Overcharge",
       productName: "Overcharge",
@@ -70,7 +70,7 @@
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
     var script = document.createElement("script");
-    script.src = buildUrl + "/public.loader.js";
+    script.src = buildUrl + "/public.loader.js?v=0.2.202612111436";
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
         document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
@@ -82,3 +82,4 @@
   </script>
 </body>
 </html>
+
