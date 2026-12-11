@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-11 08:36:51Z" end-time="2026-12-11 08:36:52Z" duration="0.4571569">
+  <test-suite type="TestSuite" id="1000" name="Overcharge" fullname="Overcharge" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-11 08:36:51Z" end-time="2026-12-11 08:36:52Z" duration="0.457157" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1007" name="Overcharge.Tests.EditMode.dll" fullname="C:/dev/Overcharge/unity/Library/ScriptAssemblies/Overcharge.Tests.EditMode.dll" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-11 08:36:51Z" end-time="2026-12-11 08:36:52Z" duration="0.431599" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="12932" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1008" name="Overcharge" fullname="Overcharge" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-11 08:36:51Z" end-time="2026-12-11 08:36:52Z" duration="0.430485" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1009" name="Tests" fullname="Overcharge.Tests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-11 08:36:51Z" end-time="2026-12-11 08:36:52Z" duration="0.429815" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="TrackPathTests" fullname="Overcharge.Tests.TrackPathTests" classname="Overcharge.Tests.TrackPathTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-11 08:36:51Z" end-time="2026-12-11 08:36:52Z" duration="0.426653" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1004" name="AdvanceIndex_FollowsAKartForward" fullname="Overcharge.Tests.TrackPathTests.AdvanceIndex_FollowsAKartForward" methodname="AdvanceIndex_FollowsAKartForward" classname="Overcharge.Tests.TrackPathTests" runstate="Runnable" seed="2009348693" result="Passed" start-time="2026-12-11 08:36:51Z" end-time="2026-12-11 08:36:51Z" duration="0.245403" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1005" name="GridPose_IsBehindTheStartLine" fullname="Overcharge.Tests.TrackPathTests.GridPose_IsBehindTheStartLine" methodname="GridPose_IsBehindTheStartLine" classname="Overcharge.Tests.TrackPathTests" runstate="Runnable" seed="1803888078" result="Passed" start-time="2026-12-11 08:36:51Z" end-time="2026-12-11 08:36:51Z" duration="0.044166" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1002" name="NeonCity_HasSensibleLength_AndEvenWaypoints" fullname="Overcharge.Tests.TrackPathTests.NeonCity_HasSensibleLength_AndEvenWaypoints" methodname="NeonCity_HasSensibleLength_AndEvenWaypoints" classname="Overcharge.Tests.TrackPathTests" runstate="Runnable" seed="1322139134" result="Passed" start-time="2026-12-11 08:36:51Z" end-time="2026-12-11 08:36:51Z" duration="0.020409" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1006" name="TurnAhead_IsLargerInACornerThanOnAStraight" fullname="Overcharge.Tests.TrackPathTests.TurnAhead_IsLargerInACornerThanOnAStraight" methodname="TurnAhead_IsLargerInACornerThanOnAStraight" classname="Overcharge.Tests.TrackPathTests" runstate="Runnable" seed="16399432" result="Passed" start-time="2026-12-11 08:36:51Z" end-time="2026-12-11 08:36:52Z" duration="0.033556" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1003" name="Waypoints_AreOrderedAlongTrack" fullname="Overcharge.Tests.TrackPathTests.Waypoints_AreOrderedAlongTrack" methodname="Waypoints_AreOrderedAlongTrack" classname="Overcharge.Tests.TrackPathTests" runstate="Runnable" seed="1236309761" result="Passed" start-time="2026-12-11 08:36:52Z" end-time="2026-12-11 08:36:52Z" duration="0.023673" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/BHAVYA TANDON/AppData/LocalLow/Overcharge/Overcharge\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

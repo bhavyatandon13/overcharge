@@ -27,6 +27,13 @@ namespace Overcharge.EditorTools
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.dataCaching = true;
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.High);
+            PlayerSettings.WebGL.template = "PROJECT:Overcharge";
+            // OVERCHARGE_FAST=1 gives much faster (but slower-running) builds for quick iteration; the
+            // final deploy leaves it unset so the game is built for runtime speed.
+            bool fast = Environment.GetEnvironmentVariable("OVERCHARGE_FAST") == "1";
+            UnityEditor.WebGL.UserBuildSettings.codeOptimization = fast
+                ? UnityEditor.WebGL.WasmCodeOptimization.BuildTimes
+                : UnityEditor.WebGL.WasmCodeOptimization.RuntimeSpeed;
 
             var options = new BuildPlayerOptions
             {
