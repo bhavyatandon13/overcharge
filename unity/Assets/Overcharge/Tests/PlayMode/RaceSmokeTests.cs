@@ -22,6 +22,8 @@ namespace Overcharge.Tests
             var race = Object.FindFirstObjectByType<RaceManager>();
             Assert.IsNotNull(race, "RaceManager should exist in the scene");
             Assert.AreEqual(6, race.racers.Count, "1 player + 5 rivals");
+            Assert.AreEqual(RaceState.Menu, race.state, "race waits on the welcome screen");
+            race.BeginCountdown();
 
             float limit = 240f; // simulated seconds
             while (race.raceTime < limit && !AllRivalsDone(race)) yield return null;
@@ -30,7 +32,8 @@ namespace Overcharge.Tests
             foreach (var r in race.racers)
             {
                 if (r.isPlayer) continue;
-                Debug.Log($"[SmokeTest] {r.racerName}: crossings={r.crossings} bestLap={r.bestLap:0.0}s");
+                var it = r.GetComponent<KartItems>();
+                Debug.Log($"[SmokeTest] {r.racerName}: crossings={r.crossings} bestLap={r.bestLap:0.0}s wallHits={r.kart.WallHits} lapWallHits=[{string.Join(",", r.lapWallHits)}] itemHitsMade={it.itemHits} driftBoosts={r.kart.DriftBoosts}");
                 Assert.GreaterOrEqual(r.crossings, 2, r.racerName + " should have completed at least one lap");
             }
         }

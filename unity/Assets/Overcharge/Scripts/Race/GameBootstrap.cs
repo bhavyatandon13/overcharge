@@ -1,17 +1,18 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Overcharge
 {
     /// <summary>
-    /// The one object in the Neon City scene. On start it builds the track from the spline, spawns the player
-    /// and 5 AI rivals on the grid, and wires up the race manager, camera and HUD. Materials are assigned in
-    /// the scene by the SceneBuilder editor script, so they are always included in the WebGL build.
+    /// The one object in the Neon City scene. On start it builds the track from the spline, drops item boxes and
+    /// boost pads on it, spawns the player and 5 AI rivals on the grid, and wires up the race manager, camera,
+    /// sound and HUD. Materials are assigned in the scene by the SceneBuilder editor script, so they are always
+    /// included in the WebGL build.
     /// </summary>
     public class GameBootstrap : MonoBehaviour
     {
         [Header("Materials (assigned by SceneBuilder)")]
         public Material kartBase, road, wall, neonLeft, neonRight, ground, building, buildingNeon, centreLine;
+        public Material itemBoxMat, boostPadMat, shieldMat, oilMat, glowMat, particleMat;
 
         [Header("Race")]
         public int laps = NeonCityData.Laps;
@@ -33,6 +34,9 @@ namespace Overcharge
         void Start()
         {
             Application.targetFrameRate = 60;
+
+            GameAssets.kartBase = kartBase; GameAssets.glow = glowMat; GameAssets.shield = shieldMat; GameAssets.oil = oilMat;
+            GameAssets.boostPad = boostPadMat; GameAssets.itemBox = itemBoxMat; GameAssets.particle = particleMat;
 
             // Sky and mood: night city.
             RenderSettings.fog = true;
@@ -56,6 +60,7 @@ namespace Overcharge
                 road = road, wall = wall, neonLeft = neonLeft, neonRight = neonRight, ground = ground,
                 building = building, buildingNeon = buildingNeon, centreLine = centreLine,
             }, slippery);
+            TrackProps.Place(path);
 
             // --- Race manager ---
             Race = gameObject.AddComponent<RaceManager>();
@@ -64,7 +69,7 @@ namespace Overcharge
             // --- Karts on the grid (2 per row, 7 m apart). The player starts in the back row. ---
             const int playerSlot = 4;
             int rival = 0;
-            KartRacer player = null;
+            KartRacer player = null; KartItems playerItems = null;
             for (int slot = 0; slot < 6; slot++)
             {
                 bool isPlayer = slot == playerSlot;
@@ -75,9 +80,11 @@ namespace Overcharge
 
                 var kartGo = new GameObject("Kart_" + kname);
                 var kart = kartGo.AddComponent<KartController>();
+                kart.IsPlayer = isPlayer;
                 kart.body = KartController.CreateBody(kartGo.name, gp + Vector3.up * KartController.Radius, slippery);
                 kart.body.gameObject.AddComponent<KartBodyRelay>().kart = kart;
                 var modelRoot = new GameObject("Model").transform; modelRoot.SetParent(kartGo.transform, false);
+                kart.modelRoot = modelRoot;
                 KartVisual.Build(modelRoot, kartBase, col);
                 kart.Place(gp, gr);
 
@@ -86,16 +93,23 @@ namespace Overcharge
                 racer.Init(kart, path, path.NearestIndex(gp));
                 Race.racers.Add(racer);
 
+                var items = kartGo.AddComponent<KartItems>();
+                items.kart = kart; items.racer = racer;
+                KartFx.Attach(kart, items);
+
+                var ai = kartGo.AddComponent<AIDriver>();
+                ai.kart = kart; ai.racer = racer; ai.items = items; ai.path = path; ai.race = Race;
                 if (isPlayer)
                 {
+                    // The AI component is dormant for the player until the finish line, then drives the kart in.
+                    ai.enabled = false; ai.isFinishedAutopilot = true;
+                    ai.personality = Personality.Defensive; ai.difficulty.speedMultiplier = 0.9f;
                     var pc = kartGo.AddComponent<PlayerController>();
-                    pc.kart = kart; pc.racer = racer;
-                    player = racer;
+                    pc.kart = kart; pc.racer = racer; pc.items = items;
+                    player = racer; playerItems = items;
                 }
                 else
                 {
-                    var ai = kartGo.AddComponent<AIDriver>();
-                    ai.kart = kart; ai.racer = racer; ai.path = path; ai.race = Race;
                     ai.personality = Rivals[rival].personality;
                     ai.laneOffset = Rivals[rival].lane;
                     ai.difficulty = new DifficultyProfile
@@ -111,7 +125,14 @@ namespace Overcharge
             Race.player = player;
             Race.SortPositions();
 
-            // --- Camera, light, HUD ---
+            // After the finish the player's kart hands over to the autopilot and coasts round the track.
+            Race.OnPlayerFinished += _ =>
+            {
+                var pc = player.GetComponent<PlayerController>(); if (pc != null) pc.enabled = false;
+                var ai = player.GetComponent<AIDriver>(); if (ai != null) ai.enabled = true;
+            };
+
+            // --- Camera, light, sound, HUD ---
             var cam = Camera.main;
             if (cam == null)
             {
@@ -131,7 +152,9 @@ namespace Overcharge
             sun.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
             sun.shadows = LightShadows.None; // cheap on phones; baked/realtime shadows come in the art pass
 
-            Hud.Create(Race, player, cam);
+            Sfx.Init(player.kart);
+            var challenge = Challenge.Pick(new System.Random());
+            Hud.Create(Race, player, playerItems, cam, challenge);
         }
     }
 }

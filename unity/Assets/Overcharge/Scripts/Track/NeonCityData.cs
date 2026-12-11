@@ -7,7 +7,7 @@ namespace Overcharge
     {
         public const float HalfWidth = 9f;   // wide roads: easy first level
         public const int Laps = 3;
-        public const float ParTimeSeconds = 100f;
+        public const float ParTimeSeconds = 125f;
 
         // Knot positions (x, z) in metres for the closed centre-line spline. Scaled up for a longer lap.
         static readonly Vector2[] Knots2D =

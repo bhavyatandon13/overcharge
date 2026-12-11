@@ -6,8 +6,10 @@ namespace Overcharge
     /// <summary>Shared state written by the on-screen touch buttons and read by PlayerController.</summary>
     public static class TouchState
     {
-        public static bool Visible;       // true on phones/tablets: kart then auto-accelerates
-        public static bool Left, Right, Drift, Brake, Item;
+        /// <summary>True on phones/tablets, or after a first real touch. While true the kart auto-accelerates.</summary>
+        public static bool Visible;
+        public static bool Left, Right, Drift, Brake;
+        public static bool ItemTapped, OverdriveTapped;   // one-shot taps, cleared when read
         public static float Steer => (Right ? 1f : 0f) - (Left ? 1f : 0f);
     }
 

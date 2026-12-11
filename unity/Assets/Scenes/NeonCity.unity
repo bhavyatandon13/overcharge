@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &314265311
+--- !u!1 &306105758
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,68 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 314265313}
-  - component: {fileID: 314265312}
-  m_Layer: 0
-  m_Name: Game
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &314265312
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 314265311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 76076be56f9fdf94ab7dc28746b87ec0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Overcharge.Runtime::Overcharge.GameBootstrap
-  kartBase: {fileID: 2100000, guid: 02c23e1433cb1724c8a7a7be530cddcd, type: 2}
-  road: {fileID: 2100000, guid: c5081fb87c6024b4c978b994a77f5ade, type: 2}
-  wall: {fileID: 2100000, guid: 62a1b0325fe73544da667d4b2d24c7d5, type: 2}
-  neonLeft: {fileID: 2100000, guid: 9f1f9a3c5def42c4a8d2d4b93b8e1be0, type: 2}
-  neonRight: {fileID: 2100000, guid: 8e9f76e693a686d4b91b16a11f88cee8, type: 2}
-  ground: {fileID: 2100000, guid: b7271c8fe58350c49b547c7d8213af5d, type: 2}
-  building: {fileID: 2100000, guid: 4f7512f06128fdc4a9dbb8c168cb8ce8, type: 2}
-  buildingNeon: {fileID: 2100000, guid: 2705b477fa9fec04c841efcb6bca39d7, type: 2}
-  centreLine: {fileID: 2100000, guid: 6448b2860a644a840b632c9400af7f54, type: 2}
-  laps: 3
-  difficulty:
-    speedMultiplier: 0.88
-    steeringPrecision: 0.75
-    itemAggression: 0.4
-    reactionDelay: 0.2
---- !u!4 &314265313
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 314265311}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &838642991
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 838642994}
-  - component: {fileID: 838642993}
-  - component: {fileID: 838642992}
+  - component: {fileID: 306105761}
+  - component: {fileID: 306105760}
+  - component: {fileID: 306105759}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -196,21 +137,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &838642992
+--- !u!81 &306105759
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 838642991}
+  m_GameObject: {fileID: 306105758}
   m_Enabled: 1
---- !u!20 &838642993
+--- !u!20 &306105760
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 838642991}
+  m_GameObject: {fileID: 306105758}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -255,13 +196,78 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &838642994
+--- !u!4 &306105761
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 838642991}
+  m_GameObject: {fileID: 306105758}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &773956036
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 773956038}
+  - component: {fileID: 773956037}
+  m_Layer: 0
+  m_Name: Game
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &773956037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 773956036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76076be56f9fdf94ab7dc28746b87ec0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Overcharge.Runtime::Overcharge.GameBootstrap
+  kartBase: {fileID: 2100000, guid: 02c23e1433cb1724c8a7a7be530cddcd, type: 2}
+  road: {fileID: 2100000, guid: c5081fb87c6024b4c978b994a77f5ade, type: 2}
+  wall: {fileID: 2100000, guid: 62a1b0325fe73544da667d4b2d24c7d5, type: 2}
+  neonLeft: {fileID: 2100000, guid: 9f1f9a3c5def42c4a8d2d4b93b8e1be0, type: 2}
+  neonRight: {fileID: 2100000, guid: 8e9f76e693a686d4b91b16a11f88cee8, type: 2}
+  ground: {fileID: 2100000, guid: b7271c8fe58350c49b547c7d8213af5d, type: 2}
+  building: {fileID: 2100000, guid: 4f7512f06128fdc4a9dbb8c168cb8ce8, type: 2}
+  buildingNeon: {fileID: 2100000, guid: 2705b477fa9fec04c841efcb6bca39d7, type: 2}
+  centreLine: {fileID: 2100000, guid: 6448b2860a644a840b632c9400af7f54, type: 2}
+  itemBoxMat: {fileID: 2100000, guid: 435eb0b3602fb374d940f8cd080dccc1, type: 2}
+  boostPadMat: {fileID: 2100000, guid: 2cac6de575c33bc419cd7cb3b4b4f041, type: 2}
+  shieldMat: {fileID: 2100000, guid: d23568d475d3e5e4b834aa996340b4fb, type: 2}
+  oilMat: {fileID: 2100000, guid: ed7f7c7d7c6d3d24998fe4cdffc1ab18, type: 2}
+  glowMat: {fileID: 2100000, guid: e9488e96a7c288349928602adfd93af0, type: 2}
+  particleMat: {fileID: 2100000, guid: 485e994443067ba40bb988dedce0f17e, type: 2}
+  laps: 3
+  difficulty:
+    speedMultiplier: 0.88
+    steeringPrecision: 0.75
+    itemAggression: 0.4
+    reactionDelay: 0.2
+--- !u!4 &773956038
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 773956036}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -274,5 +280,5 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 838642994}
-  - {fileID: 314265313}
+  - {fileID: 306105761}
+  - {fileID: 773956038}

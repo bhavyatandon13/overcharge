@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -8,31 +10,49 @@ using UnityEngine.UI;
 namespace Overcharge
 {
     /// <summary>
-    /// Phase 2 HUD: position, lap, timers, speed, countdown, rival name tags, touch buttons, a
-    /// "rotate your phone" overlay and a simple finish panel. All built in code with uGUI
-    /// (Canvas Scaler = Scale With Screen Size, safe-area aware). Full menus arrive in Phase 3.
+    /// All on-screen UI: welcome + how to play, the race HUD (position, lap, timer, speed, score, lives, item slot,
+    /// Supercharge bar, challenge), touch buttons, pause, "rotate your phone" and the results / game over screen.
+    /// Built in code with uGUI (Canvas Scaler = Scale With Screen Size, safe-area aware).
     /// </summary>
     public class Hud : MonoBehaviour
     {
-        RaceManager race; KartRacer player; Camera cam;
+        static Hud instance;
+        public static bool UserPaused;
+
+        RaceManager race; KartRacer player; KartItems items; Camera cam; Challenge challenge;
         RectTransform safe;
-        Text positionText, lapText, timeText, speedText, centerText, toastText, bestLapText;
-        GameObject finishPanel, rotateOverlay;
-        Text finishText;
-        float toastUntil;
+        Text positionText, lapText, timeText, speedText, centerText, toastText, bestLapText, scoreText, livesText, challengeText, itemText, chargeText;
+        RectTransform chargeFill; Image chargeFillImg;
+        GameObject welcome, howTo, pausePanel, resultPanel, rotateOverlay, itemPanel;
+        GameObject[] touchButtons;
+        Text resultTitle, resultLabels, resultPoints, resultFooter;
+        Button resultButton;
+        Text bestText;
+        float toastUntil; bool finishedShown, challengeAnnounced;
         readonly List<(KartRacer racer, Text tag)> tags = new List<(KartRacer, Text)>();
         Font font;
 
-        public static Hud Create(RaceManager race, KartRacer player, Camera cam)
+        public static Hud Create(RaceManager race, KartRacer player, KartItems items, Camera cam, Challenge challenge)
         {
             var go = new GameObject("HUD");
-            var hud = go.AddComponent<Hud>();
-            hud.race = race; hud.player = player; hud.cam = cam;
+            var hud = instance = go.AddComponent<Hud>();
+            hud.race = race; hud.player = player; hud.items = items; hud.cam = cam; hud.challenge = challenge;
+            UserPaused = false;
             hud.Build();
             race.OnCountdownTick += hud.OnCountdown;
             race.OnPlayerFinished += hud.OnFinished;
-            race.OnOvertake += (a, b) => hud.Toast("Overtook " + b.racerName + "!");
+            race.OnOvertake += (a, b) => { hud.Toast("Overtook " + b.racerName + "!  +50"); Sfx.Play("pickup", 0.5f); };
+            items.OnMessage += hud.Toast;
+            player.kart.OnDriftBoost += t => { hud.Toast(t == 2 ? "SUPER DRIFT BOOST!  +25" : "Drift boost!  +25"); items.AddCharge(t == 2 ? 0.28f : 0.16f); Sfx.Play("boost", 0.6f); };
+            player.kart.OnImpact += v => { ChaseCamera.Shake(Mathf.Clamp(v / 40f, 0.1f, 0.45f)); Sfx.Play("hit", 0.7f); };
             return hud;
+        }
+
+        public static void TogglePause()
+        {
+            if (instance == null || instance.race.state == RaceState.Menu || instance.finishedShown) return;
+            UserPaused = !UserPaused;
+            instance.pausePanel.SetActive(UserPaused);
         }
 
         // ------------------------------------------------------------------ build
@@ -62,48 +82,129 @@ namespace Overcharge
             safe = NewRect("SafeArea", canvasGo.transform);
             Stretch(safe);
 
-            positionText = NewText("Position", safe, 110, TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(40, -20), new Vector2(520, 140));
-            lapText = NewText("Lap", safe, 52, TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(44, -150), new Vector2(520, 70));
-            timeText = NewText("Time", safe, 56, TextAnchor.UpperCenter, new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(600, 80));
-            bestLapText = NewText("BestLap", safe, 38, TextAnchor.UpperCenter, new Vector2(0.5f, 1), new Vector2(0, -95), new Vector2(600, 60));
-            speedText = NewText("Speed", safe, 64, TextAnchor.UpperRight, new Vector2(1, 1), new Vector2(-40, -20), new Vector2(420, 90));
-            centerText = NewText("Center", safe, 260, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 80), new Vector2(800, 400));
-            toastText = NewText("Toast", safe, 54, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, -230), new Vector2(1000, 90));
+            var TL = new Vector2(0, 1); var TC = new Vector2(0.5f, 1); var TR = new Vector2(1, 1); var C = new Vector2(0.5f, 0.5f);
+            positionText = NewText("Position", safe, 110, TextAnchor.UpperLeft, TL, new Vector2(40, -20), new Vector2(520, 140));
+            lapText = NewText("Lap", safe, 52, TextAnchor.UpperLeft, TL, new Vector2(44, -150), new Vector2(520, 70));
+            timeText = NewText("Time", safe, 56, TextAnchor.UpperCenter, TC, new Vector2(0, -20), new Vector2(600, 80));
+            bestLapText = NewText("BestLap", safe, 36, TextAnchor.UpperCenter, TC, new Vector2(0, -92), new Vector2(600, 50));
+            challengeText = NewText("Challenge", safe, 34, TextAnchor.UpperCenter, TC, new Vector2(0, -135), new Vector2(1100, 50));
+            speedText = NewText("Speed", safe, 64, TextAnchor.UpperRight, TR, new Vector2(-40, -20), new Vector2(420, 90));
+            scoreText = NewText("Score", safe, 44, TextAnchor.UpperRight, TR, new Vector2(-40, -105), new Vector2(520, 60));
+            livesText = NewText("Lives", safe, 44, TextAnchor.UpperRight, TR, new Vector2(-40, -158), new Vector2(520, 60));
+            centerText = NewText("Center", safe, 220, TextAnchor.MiddleCenter, C, new Vector2(0, 90), new Vector2(900, 360));
+            toastText = NewText("Toast", safe, 54, TextAnchor.MiddleCenter, C, new Vector2(0, -170), new Vector2(1200, 90));
             speedText.color = new Color(0.4f, 1f, 1f);
+            scoreText.color = new Color(1f, 0.9f, 0.4f);
+            livesText.color = new Color(1f, 0.45f, 0.5f);
             centerText.color = new Color(1f, 0.9f, 0.3f);
             toastText.color = new Color(1f, 0.5f, 0.9f);
             bestLapText.color = new Color(0.75f, 0.85f, 1f);
+            challengeText.color = new Color(0.6f, 1f, 0.8f);
 
-            // Touch buttons (shown on phones/tablets).
-            TouchState.Visible = Application.isMobilePlatform || UnityEngine.InputSystem.Touchscreen.current != null;
-            AddHold("BtnLeft", safe, "<", new Vector2(0, 0), new Vector2(60, 60), 230, v => TouchState.Left = v);
-            AddHold("BtnRight", safe, ">", new Vector2(0, 0), new Vector2(320, 60), 230, v => TouchState.Right = v);
-            AddHold("BtnBrake", safe, "BRAKE", new Vector2(1, 0), new Vector2(-40, 60), 200, v => TouchState.Brake = v);
-            AddHold("BtnDrift", safe, "DRIFT", new Vector2(1, 0), new Vector2(-260, 60), 200, v => TouchState.Drift = v);
-            foreach (Transform c in safe) if (c.name.StartsWith("Btn")) c.gameObject.SetActive(TouchState.Visible);
+            // Item slot (left, middle).
+            itemPanel = NewPanel("ItemSlot", safe, new Color(0, 0, 0, 0.45f));
+            var ir = (RectTransform)itemPanel.transform;
+            ir.anchorMin = ir.anchorMax = new Vector2(0, 0.5f); ir.pivot = new Vector2(0, 0.5f);
+            ir.anchoredPosition = new Vector2(40, 60); ir.sizeDelta = new Vector2(260, 130);
+            var itemTitle = NewText("ItemTitle", itemPanel.transform, 28, TextAnchor.UpperCenter, new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(260, 40));
+            itemTitle.text = "ITEM"; itemTitle.color = new Color(0.8f, 0.8f, 0.9f);
+            itemText = NewText("ItemName", itemPanel.transform, 50, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, -14), new Vector2(260, 80));
+
+            // Supercharge bar (bottom centre).
+            var barBg = NewPanel("ChargeBar", safe, new Color(0, 0, 0, 0.55f));
+            var br = (RectTransform)barBg.transform;
+            br.anchorMin = br.anchorMax = new Vector2(0.5f, 0); br.pivot = new Vector2(0.5f, 0);
+            br.anchoredPosition = new Vector2(0, 36); br.sizeDelta = new Vector2(560, 34);
+            var fill = NewRect("Fill", barBg.transform);
+            chargeFill = fill; chargeFill.anchorMin = Vector2.zero; chargeFill.anchorMax = new Vector2(0, 1);
+            chargeFill.offsetMin = new Vector2(3, 3); chargeFill.offsetMax = new Vector2(-3, -3);
+            chargeFillImg = fill.gameObject.AddComponent<Image>(); chargeFillImg.color = new Color(0.3f, 0.8f, 1f);
+            chargeText = NewText("ChargeLabel", barBg.transform, 26, TextAnchor.MiddleCenter, C, Vector2.zero, new Vector2(560, 34));
+            chargeText.text = "SUPERCHARGE";
+
+            // Touch buttons (phones and tablets, or after a real touch).
+            TouchState.Visible = Application.isMobilePlatform;
+            var left = AddHold("BtnLeft", safe, "<", Vector2.zero, new Vector2(60, 60), 230, v => TouchState.Left = v);
+            var right = AddHold("BtnRight", safe, ">", Vector2.zero, new Vector2(320, 60), 230, v => TouchState.Right = v);
+            var brake = AddHold("BtnBrake", safe, "BRAKE", new Vector2(1, 0), new Vector2(-40, 60), 190, v => TouchState.Brake = v);
+            var drift = AddHold("BtnDrift", safe, "DRIFT", new Vector2(1, 0), new Vector2(-250, 60), 190, v => TouchState.Drift = v);
+            var item = AddHold("BtnItem", safe, "ITEM", new Vector2(1, 0), new Vector2(-40, 270), 170, v => { if (v) TouchState.ItemTapped = true; });
+            var over = AddHold("BtnOver", safe, "OVER-\nDRIVE", new Vector2(1, 0), new Vector2(-230, 270), 170, v => { if (v) TouchState.OverdriveTapped = true; });
+            touchButtons = new[] { left, right, brake, drift, item, over };
+
+            // Pause button.
+            AddButton("Pause", safe, "II", TR, new Vector2(-60, -230), new Vector2(110, 90), () => TogglePause(), 54);
 
             // Rival name tags.
             foreach (var r in race.racers)
             {
                 if (r.isPlayer) continue;
-                var t = NewText("Tag_" + r.racerName, canvasGo.transform, 34, TextAnchor.MiddleCenter, new Vector2(0, 0), Vector2.zero, new Vector2(260, 50));
+                var t = NewText("Tag_" + r.racerName, canvasGo.transform, 34, TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero, new Vector2(260, 50));
                 t.text = r.racerName; t.color = r.color;
                 t.rectTransform.pivot = new Vector2(0.5f, 0.5f);
                 tags.Add((r, t));
             }
 
-            // Finish panel.
-            finishPanel = NewPanel("Finish", canvasGo.transform, new Color(0, 0, 0, 0.78f));
-            finishText = NewText("FinishText", finishPanel.transform, 84, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(1400, 520));
-            AddButton("Again", finishPanel.transform, "RACE AGAIN", new Vector2(0.5f, 0.5f), new Vector2(0, -260), new Vector2(420, 110), () => SceneManager.LoadScene(SceneManager.GetActiveScene().name));
-            finishPanel.SetActive(false);
+            // Welcome screen.
+            welcome = NewPanel("Welcome", canvasGo.transform, new Color(0.02f, 0.02f, 0.08f, 0.82f));
+            var title = NewText("Title", welcome.transform, 150, TextAnchor.MiddleCenter, C, new Vector2(0, 300), new Vector2(1500, 200));
+            title.text = "OVERCHARGE"; title.color = new Color(0.3f, 1f, 1f);
+            var sub = NewText("Sub", welcome.transform, 52, TextAnchor.MiddleCenter, C, new Vector2(0, 190), new Vector2(1500, 80));
+            sub.text = "AI KART RACER   -   beat the AI crew on Neon City"; sub.color = new Color(1f, 0.5f, 0.9f);
+            bestText = NewText("Best", welcome.transform, 46, TextAnchor.MiddleCenter, C, new Vector2(0, 90), new Vector2(1500, 70));
+            bestText.color = new Color(1f, 0.9f, 0.4f);
+            AddButton("Play", welcome.transform, "PLAY", C, new Vector2(-300, -20), new Vector2(520, 130), StartRace, 76);
+            AddButton("How", welcome.transform, "HOW TO PLAY", C, new Vector2(300, -20), new Vector2(520, 130), () => { howTo.SetActive(!howTo.activeSelf); Sfx.Play("click"); }, 50);
+
+            howTo = NewPanel("HowTo", welcome.transform, new Color(0, 0, 0, 0.88f));
+            var hr = (RectTransform)howTo.transform;
+            hr.anchorMin = hr.anchorMax = C; hr.pivot = C; hr.anchoredPosition = new Vector2(0, -80); hr.sizeDelta = new Vector2(1500, 760);
+            var how = NewText("HowText", howTo.transform, 36, TextAnchor.MiddleLeft, C, Vector2.zero, new Vector2(1420, 720));
+            how.text =
+                "<color=#4DFFFF><b>RACE</b></color>  3 laps against 5 AI rivals. Finish in the <b>top 3</b> to win. Outside it costs a life (you have 3).\n\n" +
+                "<color=#4DFFFF><b>DRIFT</b></color>  Hold drift in a corner. Blue sparks, then orange: release for a mini-turbo.\n" +
+                "<color=#4DFFFF><b>ITEM BOXES</b></color>  Drive through the glowing cubes: Boost, Oil (spins the kart behind), EMP (stalls the kart ahead), Shield.\n" +
+                "<color=#4DFFFF><b>SUPERCHARGE</b></color>  Drifting, overtaking, boost pads and hits fill the bar. Full bar = Overdrive: 4 s of top speed, nothing can hit you.\n" +
+                "<color=#4DFFFF><b>SCORE</b></color>  Podium 1000/700/500, overtakes 50, power-up hits 100, drift boosts 25, challenge 300, time bonus.\n\n" +
+                "<color=#FFD54D><b>KEYBOARD</b></color>  W/S gas and brake   A/D steer   SPACE drift   E item   Q Overdrive   R respawn   ESC pause\n" +
+                "<color=#FFD54D><b>PHONE</b></color>  Gas is automatic. Hold < > to steer, DRIFT, BRAKE, ITEM and OVERDRIVE buttons. Landscape only.";
+            howTo.SetActive(false);
+
+            // Pause.
+            pausePanel = NewPanel("Pause", canvasGo.transform, new Color(0, 0, 0, 0.7f));
+            var pt = NewText("PauseTitle", pausePanel.transform, 120, TextAnchor.MiddleCenter, C, new Vector2(0, 160), new Vector2(1200, 160)); pt.text = "PAUSED";
+            AddButton("Resume", pausePanel.transform, "RESUME", C, new Vector2(-240, -40), new Vector2(420, 120), () => TogglePause(), 56);
+            AddButton("Restart", pausePanel.transform, "RESTART", C, new Vector2(240, -40), new Vector2(420, 120), () => { GameSession.SkipWelcome = true; ReloadScene(); }, 56);
+            pausePanel.SetActive(false);
+
+            // Results.
+            resultPanel = NewPanel("Results", canvasGo.transform, new Color(0.02f, 0.02f, 0.08f, 0.9f));
+            resultTitle = NewText("ResultTitle", resultPanel.transform, 110, TextAnchor.MiddleCenter, C, new Vector2(0, 380), new Vector2(1600, 150));
+            resultLabels = NewText("ResultLabels", resultPanel.transform, 46, TextAnchor.UpperLeft, C, new Vector2(-300, 230), new Vector2(760, 520));
+            resultPoints = NewText("ResultPoints", resultPanel.transform, 46, TextAnchor.UpperRight, C, new Vector2(500, 230), new Vector2(380, 520));
+            resultPoints.color = new Color(1f, 0.9f, 0.4f);
+            resultFooter = NewText("ResultFooter", resultPanel.transform, 42, TextAnchor.MiddleCenter, C, new Vector2(0, -250), new Vector2(1600, 120));
+            resultButton = AddButton("ResultBtn", resultPanel.transform, "RACE AGAIN", C, new Vector2(0, -380), new Vector2(620, 120), () => { }, 56);
+            resultPanel.SetActive(false);
 
             // Portrait warning for phones.
             rotateOverlay = NewPanel("Rotate", canvasGo.transform, Color.black);
-            var rt = NewText("RotateText", rotateOverlay.transform, 80, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200, 300));
+            var rt = NewText("RotateText", rotateOverlay.transform, 80, TextAnchor.MiddleCenter, C, Vector2.zero, new Vector2(1200, 300));
             rt.text = "Rotate your phone\nto landscape";
             rotateOverlay.SetActive(false);
+
+            if (GameSession.SkipWelcome) { welcome.SetActive(false); race.BeginCountdown(); }
+            else { bestText.text = GameSession.BestScore > 0 ? "Best score  " + GameSession.BestScore : "Win races, chain overtakes, fill the Supercharge bar!"; }
         }
+
+        void StartRace()
+        {
+            Sfx.Play("click");
+            welcome.SetActive(false);
+            race.BeginCountdown();
+        }
+
+        static void ReloadScene() { Time.timeScale = 1f; SceneManager.LoadScene(SceneManager.GetActiveScene().name); }
 
         // ----------------------------------------------------------------- update
         void Update()
@@ -114,21 +215,54 @@ namespace Overcharge
             safe.anchorMax = new Vector2(sa.xMax / Screen.width, sa.yMax / Screen.height);
             safe.offsetMin = safe.offsetMax = Vector2.zero;
 
-            rotateOverlay.SetActive(Application.isMobilePlatform && Screen.height > Screen.width);
+            bool portrait = Application.isMobilePlatform && Screen.height > Screen.width;
+            rotateOverlay.SetActive(portrait);
+            Time.timeScale = (portrait || UserPaused) ? 0f : 1f; // the race waits until the phone is in landscape
+
+            foreach (var b in touchButtons) if (b.activeSelf != TouchState.Visible) b.SetActive(TouchState.Visible);
+
+            if (welcome.activeSelf)
+            {
+                var kb = Keyboard.current;
+                if (kb != null && kb.enterKey.wasPressedThisFrame) StartRace();
+            }
 
             positionText.text = Ordinal(player.position) + " <size=60>/ " + race.racers.Count + "</size>";
             lapText.text = "LAP " + player.Lap(race.totalLaps) + " / " + race.totalLaps;
-            timeText.text = Format(race.state == RaceState.Countdown ? 0f : race.raceTime);
+            timeText.text = Format(race.state == RaceState.Menu || race.state == RaceState.Countdown ? 0f : race.raceTime);
             bestLapText.text = player.bestLap < float.MaxValue ? "Best lap " + Format(player.bestLap) : "";
             speedText.text = Mathf.RoundToInt(Mathf.Abs(player.kart.Speed) * 3.6f) + " <size=34>km/h</size>";
+            scoreText.text = "SCORE " + GameSession.Score;
+            livesText.text = "LIVES " + new string('*', Mathf.Max(0, GameSession.Lives));
 
-            if (toastText.text.Length > 0 && Time.time > toastUntil) toastText.text = "";
+            // Challenge.
+            if (challenge != null)
+            {
+                bool done = challenge.Check(player, items, 0);
+                challengeText.text = (done ? "CHALLENGE COMPLETE  +300  " : "CHALLENGE  ") + challenge.text;
+                challengeText.color = done ? new Color(0.4f, 1f, 0.5f) : new Color(0.6f, 1f, 0.8f);
+                if (done && !challengeAnnounced) { challengeAnnounced = true; Toast("Challenge complete!  +300"); Sfx.Play("win", 0.6f); }
+            }
+
+            // Item slot and Supercharge bar.
+            bool has = items.held != ItemType.None;
+            itemText.text = has ? ItemRoll.Label(items.held) : "-";
+            itemText.color = has ? ItemRoll.ColorOf(items.held) : new Color(1, 1, 1, 0.3f);
+            float c = items.Overdrive ? items.overdriveTime / KartItems.OverdriveSeconds : items.charge;
+            chargeFill.anchorMax = new Vector2(Mathf.Clamp01(c), 1);
+            bool ready = items.ChargeFull && !items.Overdrive;
+            chargeFillImg.color = items.Overdrive ? new Color(1f, 0.8f, 0.2f)
+                : ready ? Color.Lerp(new Color(1f, 0.4f, 0.9f), new Color(1f, 1f, 0.5f), Mathf.PingPong(Time.unscaledTime * 3f, 1f))
+                : new Color(0.3f, 0.8f, 1f);
+            chargeText.text = items.Overdrive ? "OVERDRIVE!" : ready ? "OVERDRIVE READY!  (Q / tap)" : "SUPERCHARGE";
+
+            if (toastText.text.Length > 0 && Time.unscaledTime > toastUntil) toastText.text = "";
 
             foreach (var (r, t) in tags)
             {
                 Vector3 wp = r.kart.transform.position + Vector3.up * 2.4f;
                 Vector3 sp = cam.WorldToScreenPoint(wp);
-                bool visible = sp.z > 2f && sp.z < 70f;
+                bool visible = sp.z > 2f && sp.z < 70f && race.state != RaceState.Menu;
                 t.gameObject.SetActive(visible);
                 if (visible)
                 {
@@ -142,22 +276,63 @@ namespace Overcharge
         void OnCountdown(int n)
         {
             centerText.text = n > 0 ? n.ToString() : "GO!";
+            Sfx.Play(n > 0 ? "beep" : "go");
             if (n == 0) Invoke(nameof(ClearCenter), 0.9f);
         }
         void ClearCenter() { centerText.text = ""; }
 
+        // ---------------------------------------------------------------- results
         void OnFinished(int pos)
         {
-            finishPanel.SetActive(true);
-            string best = player.bestLap < float.MaxValue ? "\nBest lap " + Format(player.bestLap) : "";
-            finishText.text = (pos <= 3 ? "PODIUM!" : "FINISHED") + "\n" + Ordinal(pos) + " of " + race.racers.Count +
-                              "\nTime " + Format(player.finishTime) + best;
+            finishedShown = true;
+            challenge?.Check(player, items, pos);
+            bool challengeDone = challenge != null && challenge.done;
+            var res = GameSession.Finish(pos, player.finishTime, player.bestLap, player.overtakes, items.itemHits, player.kart.DriftBoosts, challengeDone, race.parTime);
+
+            Sfx.Play(res.outcome == GameSession.Outcome.Win ? "win" : "lose");
+            resultPanel.SetActive(true);
+
+            var labels = new StringBuilder(); var pts = new StringBuilder();
+            foreach (var l in res.lines) { labels.AppendLine(l.label); pts.AppendLine(l.points > 0 ? "+" + l.points : (l.label.StartsWith("Finished") ? "0" : "")); }
+            if (res.outcome == GameSession.Outcome.Win) { labels.AppendLine("\n<b>RACE TOTAL</b>"); pts.AppendLine("\n<b>" + res.total + "</b>"); }
+            resultLabels.text = labels.ToString(); resultPoints.text = pts.ToString();
+
+            string tail = "Time " + Format(player.finishTime) + (player.bestLap < float.MaxValue ? "    Best lap " + Format(player.bestLap) : "") +
+                          "    +" + res.coinsEarned + " coins\n";
+            switch (res.outcome)
+            {
+                case GameSession.Outcome.Win:
+                    resultTitle.text = pos == 1 ? "VICTORY!" : "PODIUM  " + Ordinal(pos);
+                    resultTitle.color = new Color(0.4f, 1f, 0.6f);
+                    resultFooter.text = tail + "Run score " + GameSession.Score + (res.newBest ? "   NEW BEST!" : "   Best " + GameSession.BestScore) + "\nNeon City cleared. Next tracks are coming soon.";
+                    SetResultButton("PLAY AGAIN", () => { GameSession.NewRun(); GameSession.SkipWelcome = true; ReloadScene(); });
+                    break;
+                case GameSession.Outcome.LostLife:
+                    resultTitle.text = "FINISHED  " + Ordinal(pos);
+                    resultTitle.color = new Color(1f, 0.7f, 0.3f);
+                    resultFooter.text = tail + "Top 3 needed. You lost a life: " + GameSession.Lives + " left.";
+                    SetResultButton("RETRY  (" + GameSession.Lives + " lives)", () => { GameSession.SkipWelcome = true; ReloadScene(); });
+                    break;
+                default:
+                    resultTitle.text = "GAME OVER";
+                    resultTitle.color = new Color(1f, 0.4f, 0.4f);
+                    resultFooter.text = tail + "Run score " + GameSession.Score + "   Best " + GameSession.BestScore;
+                    SetResultButton("NEW RUN", () => { GameSession.NewRun(); GameSession.SkipWelcome = true; ReloadScene(); });
+                    break;
+            }
         }
 
-        public void Toast(string msg) { toastText.text = msg; toastUntil = Time.time + 1.8f; }
+        void SetResultButton(string label, UnityEngine.Events.UnityAction act)
+        {
+            resultButton.GetComponentInChildren<Text>().text = label;
+            resultButton.onClick.RemoveAllListeners();
+            resultButton.onClick.AddListener(() => { Sfx.Play("click"); act(); });
+        }
+
+        public void Toast(string msg) { toastText.text = msg; toastUntil = Time.unscaledTime + 1.8f; }
 
         // ---------------------------------------------------------------- helpers
-        static string Ordinal(int n) => n == 1 ? "1st" : n == 2 ? "2nd" : n == 3 ? "3rd" : n + "th";
+        static string Ordinal(int n) => ScoreCalculator.Ordinal(n);
         static string Format(float t) { int m = (int)(t / 60f); return m + ":" + (t - m * 60f).ToString("00.00"); }
 
         RectTransform NewRect(string name, Transform parent)
@@ -174,7 +349,7 @@ namespace Overcharge
             r.anchorMin = r.anchorMax = anchor;
             r.pivot = anchor;   // pivot = anchor, so 'pos' is the offset from that corner/edge/centre
             r.anchoredPosition = pos; r.sizeDelta = sizeDelta;
-            var t =r.gameObject.AddComponent<Text>();
+            var t = r.gameObject.AddComponent<Text>();
             t.font = font; t.fontSize = size; t.alignment = align; t.color = Color.white; t.supportRichText = true;
             t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow;
             t.raycastTarget = false;
@@ -189,26 +364,27 @@ namespace Overcharge
             return r.gameObject;
         }
 
-        void AddHold(string name, Transform parent, string label, Vector2 anchor, Vector2 pos, float size, System.Action<bool> cb)
+        GameObject AddHold(string name, Transform parent, string label, Vector2 anchor, Vector2 pos, float size, System.Action<bool> cb)
         {
             var r = NewRect(name, parent);
             r.anchorMin = r.anchorMax = anchor; r.pivot = anchor;
             r.anchoredPosition = pos; r.sizeDelta = new Vector2(size, size);
             var img = r.gameObject.AddComponent<Image>(); img.color = new Color(1, 1, 1, 0.22f);
             var hb = r.gameObject.AddComponent<HoldButton>(); hb.onChange = v => { cb(v); img.color = new Color(1, 1, 1, v ? 0.5f : 0.22f); };
-            var t = NewText(name + "Label", r, label.Length > 1 ? 40 : 110, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size));
-            t.rectTransform.pivot = new Vector2(0.5f, 0.5f); t.rectTransform.anchoredPosition = Vector2.zero; t.text = label;
+            var t = NewText(name + "Label", r, label.Length > 1 ? 36 : 110, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size));
+            t.text = label;
+            return r.gameObject;
         }
 
-        Button AddButton(string name, Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size, UnityEngine.Events.UnityAction onClick)
+        Button AddButton(string name, Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size, UnityEngine.Events.UnityAction onClick, int fontSize)
         {
             var r = NewRect(name, parent);
-            r.anchorMin = r.anchorMax = anchor; r.pivot = new Vector2(0.5f, 0.5f);
+            r.anchorMin = r.anchorMax = anchor; r.pivot = anchor.x == 0.5f && anchor.y == 0.5f ? new Vector2(0.5f, 0.5f) : anchor;
             r.anchoredPosition = pos; r.sizeDelta = size;
-            var img = r.gameObject.AddComponent<Image>(); img.color = new Color(0.1f, 0.8f, 0.9f, 0.9f);
+            var img = r.gameObject.AddComponent<Image>(); img.color = new Color(0.1f, 0.75f, 0.9f, 0.92f);
             var b = r.gameObject.AddComponent<Button>(); b.onClick.AddListener(onClick);
-            var t = NewText(name + "Label", r, 48, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, size);
-            t.rectTransform.pivot = new Vector2(0.5f, 0.5f); t.rectTransform.anchoredPosition = Vector2.zero; t.text = label;
+            var t = NewText(name + "Label", r, fontSize, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, size);
+            t.text = label;
             return b;
         }
     }

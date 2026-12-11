@@ -28,9 +28,8 @@ namespace Overcharge
             Vector3[] wp = { new Vector3(-0.85f, 0.38f, 0.85f), new Vector3(0.85f, 0.38f, 0.85f), new Vector3(-0.85f, 0.38f, -0.85f), new Vector3(0.85f, 0.38f, -0.85f) };
             for (int i = 0; i < 4; i++)
             {
-                var w = Part(parent, PrimitiveType.Cylinder, wp[i], new Vector3(0.76f, 0.17f, 0.76f), dark);
-                w.localRotation = Quaternion.Euler(0, 0, 90);
-                wheels[i] = w;
+                // Blocky placeholder wheels: the Cylinder primitive needs a CapsuleCollider that WebGL strips.
+                wheels[i] = Part(parent, PrimitiveType.Cube, wp[i], new Vector3(0.22f, 0.76f, 0.76f), dark);
             }
             return wheels;
         }

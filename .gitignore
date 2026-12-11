@@ -32,3 +32,6 @@ desktop.ini
 
 # Local logs
 *.log
+
+# Test result files
+*-results.xml

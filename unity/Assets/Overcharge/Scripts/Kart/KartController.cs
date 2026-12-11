@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Overcharge
@@ -20,29 +21,38 @@ namespace Overcharge
     {
         [Header("Stats (Spark = balanced)")]
         public float maxSpeed = 30f;       // m/s
-        public float acceleration = 24f;
+        public float acceleration = 11f;
         public float turnRate = 105f;      // degrees per second at full steer
         public float brakeForce = 40f;
         public float gripNormal = 7f;      // how hard sideways sliding is cancelled
         public float gripDrift = 1.6f;     // lower grip while drifting => slides
-        public float speedMultiplier = 1f; // used by AI difficulty
+        public float speedMultiplier = 1f; // AI difficulty / rubber-banding
 
         [HideInInspector] public KartInputState input;
         public Rigidbody body;
+        public Transform modelRoot;        // visual model, spun during a spin-out
         public bool controlsLocked = true;
+        public bool IsPlayer;
+        public bool overdrive;             // set by KartItems during Overdrive
 
         public const float Radius = 0.6f;
-        const float MiniTurboAfter = 0.9f;  // seconds of drifting needed for a mini-turbo
+        public const float Tier1Time = 0.8f, Tier2Time = 1.7f; // drift seconds for mini-turbo tiers
 
         public bool Grounded { get; private set; }
         public bool Drifting { get; private set; }
         public float DriftTime { get; private set; }
+        public int DriftTier => DriftTime >= Tier2Time ? 2 : DriftTime >= Tier1Time ? 1 : 0;
         public float BoostTimer { get; private set; }
-        public int DriftBoosts { get; private set; }   // counts finished drift boosts (for scoring later)
+        public float StallTimer { get; private set; }
+        public int DriftBoosts { get; private set; }
         public int WallHits { get; private set; }
         public float Speed { get; private set; }       // forward speed, m/s
-
         public Vector3 Position => body.position;
+
+        public event Action<int> OnDriftBoost;   // tier 1 or 2
+        public event Action<float> OnImpact;     // wall hit speed
+
+        bool spinning; float spinAngle;
 
         /// <summary>Create the hidden physics sphere for a kart.</summary>
         public static Rigidbody CreateBody(string name, Vector3 where, PhysicsMaterial mat)
@@ -65,6 +75,14 @@ namespace Overcharge
 
         public void Boost(float seconds) { BoostTimer = Mathf.Max(BoostTimer, seconds); }
 
+        /// <summary>Knock the kart out of control (oil = spin, EMP = stall).</summary>
+        public void Stall(float seconds, bool spin)
+        {
+            StallTimer = Mathf.Max(StallTimer, seconds);
+            spinning = spin;
+            DriftTime = 0f;
+        }
+
         void FixedUpdate()
         {
             if (body == null) return;
@@ -78,13 +96,16 @@ namespace Overcharge
             Speed = vF;
 
             bool boosting = BoostTimer > 0f;
-            float cap = maxSpeed * speedMultiplier * (boosting ? 1.45f : 1f);
-            var inp = controlsLocked ? default : input;
+            float cap = maxSpeed * speedMultiplier * (overdrive ? 1.6f : boosting ? 1.45f : 1f);
+            var inp = (controlsLocked || StallTimer > 0f) ? default : input;
+            if (StallTimer > 0f) StallTimer -= dt;
+            else spinning = false;
 
             if (Grounded)
             {
+                float accel = acceleration * (overdrive ? 3f : boosting ? 2.4f : 1f);
                 if (inp.throttle > 0f && vF < cap)
-                    body.AddForce(fwd * acceleration * inp.throttle * (boosting ? 2.2f : 1f), ForceMode.Acceleration);
+                    body.AddForce(fwd * accel * inp.throttle, ForceMode.Acceleration);
                 if (inp.brake > 0f)
                 {
                     if (vF > 0.8f) body.AddForce(-fwd * brakeForce * inp.brake, ForceMode.Acceleration);
@@ -95,8 +116,8 @@ namespace Overcharge
                 Vector3 lat = vel - fwd * vF - up * Vector3.Dot(vel, up);
                 body.AddForce(-lat * (Drifting ? gripDrift : gripNormal), ForceMode.Acceleration);
 
-                if (inp.throttle < 0.05f) body.AddForce(-fwd * vF * 0.4f, ForceMode.Acceleration); // coasting drag
-                if (vF > cap) body.AddForce(-fwd * (vF - cap) * 3f, ForceMode.Acceleration);        // soft speed cap
+                if (inp.throttle < 0.05f) body.AddForce(-fwd * vF * (StallTimer > 0f ? 1.6f : 0.4f), ForceMode.Acceleration); // coasting drag
+                if (vF > cap) body.AddForce(-fwd * (vF - cap) * 3f, ForceMode.Acceleration);                                  // soft speed cap
             }
             else
             {
@@ -110,11 +131,17 @@ namespace Overcharge
             float turn = inp.steer * turnRate * speedFactor * dir * (Drifting ? 1.45f : 1f);
             transform.Rotate(0f, turn * dt, 0f, Space.World);
 
-            // Hold a drift, release it, get a mini-turbo.
+            // Hold a drift, release it, get a mini-turbo (longer drift = stronger).
             if (Drifting) DriftTime += dt;
             else
             {
-                if (DriftTime >= MiniTurboAfter) { Boost(1.1f); DriftBoosts++; }
+                int tier = DriftTier;
+                if (tier > 0)
+                {
+                    Boost(tier == 2 ? 1.7f : 0.9f);
+                    DriftBoosts++;
+                    OnDriftBoost?.Invoke(tier);
+                }
                 DriftTime = 0f;
             }
             if (BoostTimer > 0f) BoostTimer -= dt;
@@ -125,6 +152,14 @@ namespace Overcharge
             if (body == null) return;
             // body.transform is interpolated every frame; the kart sits on the ground below it.
             transform.position = body.transform.position - Vector3.up * Radius;
+
+            // Spin-out visual: the model whirls while the kart is out of control.
+            if (modelRoot != null)
+            {
+                if (spinning && StallTimer > 0f) spinAngle += 760f * Time.deltaTime;
+                else spinAngle = Mathf.MoveTowardsAngle(spinAngle, 0f, 900f * Time.deltaTime);
+                modelRoot.localRotation = Quaternion.Euler(0f, spinAngle, 0f);
+            }
         }
 
         /// <summary>Teleport the kart (respawn / grid placement) and stop it.</summary>
@@ -136,21 +171,46 @@ namespace Overcharge
             body.transform.position = body.position;
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
-            DriftTime = 0f; BoostTimer = 0f;
+            DriftTime = 0f; BoostTimer = 0f; StallTimer = 0f; spinning = false;
         }
 
         /// <summary>Called by a small relay on the body so the kart can count wall hits.</summary>
-        public void RegisterHit() { WallHits++; }
+        public void RegisterHit(float impactSpeed) { WallHits++; OnImpact?.Invoke(impactSpeed); }
     }
 
-    /// <summary>Lives on the hidden sphere and tells the kart when it bumped into something.</summary>
+    /// <summary>
+    /// Lives on the hidden sphere. Tells the kart when it bumped something and makes walls cost speed:
+    /// a hit scrubs speed and grinding along a wall keeps slowing you, so wall-hugging is never a shortcut.
+    /// </summary>
     public class KartBodyRelay : MonoBehaviour
     {
         public KartController kart;
+        Rigidbody rb;
+        void Awake() { rb = GetComponent<Rigidbody>(); }
+
+        // True only for walls and other near-vertical surfaces. The ground (and ramps) must never count as a hit.
+        static bool IsWall(Collision c)
+        {
+            for (int i = 0; i < c.contactCount; i++)
+                if (Mathf.Abs(c.GetContact(i).normal.y) < 0.5f) return true;
+            return false;
+        }
+
         void OnCollisionEnter(Collision c)
         {
-            if (kart != null && c.collider.GetComponent<KartBodyRelay>() == null && c.relativeVelocity.magnitude > 4f)
-                kart.RegisterHit();
+            if (kart == null || c.collider.GetComponent<KartBodyRelay>() != null || !IsWall(c)) return;
+            float v = c.relativeVelocity.magnitude;
+            if (v > 4f)
+            {
+                rb.linearVelocity *= 0.72f;
+                kart.RegisterHit(v);
+            }
+        }
+
+        void OnCollisionStay(Collision c)
+        {
+            if (kart == null || c.collider.GetComponent<KartBodyRelay>() != null || !IsWall(c)) return;
+            rb.linearVelocity *= 0.985f; // scraping along a wall
         }
     }
 }

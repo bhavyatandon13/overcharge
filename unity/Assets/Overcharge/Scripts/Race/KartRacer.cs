@@ -1,11 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Overcharge
 {
     /// <summary>
     /// Race bookkeeping for one kart: which waypoint it is at, how many times it crossed the start line,
-    /// lap times, and its race position. Lap counting needs a full loop of the track between crossings so
-    /// nobody can cheat by reversing over the line.
+    /// lap times, wall hits per lap and its race position. Lap counting needs a full loop of the track between
+    /// crossings so nobody can cheat by reversing over the line.
     /// </summary>
     public class KartRacer : MonoBehaviour
     {
@@ -23,13 +24,15 @@ namespace Overcharge
         public bool finished;
         public float finishTime;
         public float bestLap = float.MaxValue;
-        public int overtakes;
+        public int overtakes;           // scored overtakes (once per rival per lap)
         public int lastRespawnIndex;
+        public readonly List<int> lapWallHits = new List<int>(); // wall hits during each completed lap
 
         float lapStart;
-        int prevIndex;
+        int prevIndex, hitsAtLapStart;
 
         public int Lap(int totalLaps) => Mathf.Clamp(crossings, 1, totalLaps);
+        public bool LapWasClean(int lap) => lapWallHits.Count >= lap && lapWallHits[lap - 1] == 0;
 
         public void Init(KartController k, TrackPath p, int startIndex)
         {
@@ -53,7 +56,9 @@ namespace Overcharge
                 {
                     float lap = raceTime - lapStart;
                     if (lap < bestLap) bestLap = lap;
+                    lapWallHits.Add(kart.WallHits - hitsAtLapStart);
                 }
+                hitsAtLapStart = kart.WallHits;
                 lapStart = raceTime;
                 maxIndexThisLap = index;
                 if (crossings >= totalLaps + 1 && !finished)
