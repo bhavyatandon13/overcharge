@@ -50,13 +50,13 @@
     var buildUrl = "Build";
     var config = {
       arguments: [],
-      dataUrl: buildUrl + "/public.data.unityweb?v=0.2.202612110951",
-      frameworkUrl: buildUrl + "/public.framework.js.unityweb?v=0.2.202612110951",
-      codeUrl: buildUrl + "/public.wasm.unityweb?v=0.2.202612110951",
+      dataUrl: buildUrl + "/public.data.unityweb?v=0.2.202612111208",
+      frameworkUrl: buildUrl + "/public.framework.js.unityweb?v=0.2.202612111208",
+      codeUrl: buildUrl + "/public.wasm.unityweb?v=0.2.202612111208",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Overcharge",
       productName: "Overcharge",
-      productVersion: "0.2.202612110951",
+      productVersion: "0.2.202612111208",
       showBanner: unityShowBanner,
     };
 
@@ -70,7 +70,7 @@
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
     var script = document.createElement("script");
-    script.src = buildUrl + "/public.loader.js?v=0.2.202612110951";
+    script.src = buildUrl + "/public.loader.js?v=0.2.202612111208";
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
         document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
