@@ -1,0 +1,58 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace Overcharge.EditorTools
+{
+    /// <summary>
+    /// One-click WebGL build. Run from the command line with:
+    ///   Unity -batchmode -quit -projectPath unity -executeMethod Overcharge.EditorTools.BuildScript.BuildWebGL -logFile -
+    /// Output goes to /web/public so Vercel can serve it directly.
+    /// </summary>
+    public static class BuildScript
+    {
+        [MenuItem("Overcharge/Build WebGL")]
+        public static void BuildWebGL()
+        {
+            // The Unity project lives in /unity, the web project in /web (siblings).
+            string projectRoot = Directory.GetParent(Application.dataPath).FullName;
+            string outDir = Path.GetFullPath(Path.Combine(projectRoot, "..", "web", "public"));
+            Directory.CreateDirectory(outDir);
+
+            // Gzip + decompression fallback works on Vercel without special server headers.
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.High);
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = GetEnabledScenes(),
+                locationPathName = outDir,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                Debug.LogError("WebGL build failed: " + report.summary.result);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+                return;
+            }
+            Debug.Log("WebGL build OK -> " + outDir + " (" + report.summary.totalSize / (1024 * 1024) + " MB)");
+        }
+
+        private static string[] GetEnabledScenes()
+        {
+            var scenes = EditorBuildSettings.scenes;
+            var list = new System.Collections.Generic.List<string>();
+            foreach (var s in scenes) if (s.enabled) list.Add(s.path);
+            return list.ToArray();
+        }
+    }
+}
+#endif

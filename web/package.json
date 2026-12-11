@@ -1,0 +1,9 @@
+{
+  "name": "overcharge-web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Vercel project for Overcharge: hosts the Unity WebGL build and the Claude AI serverless functions.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.40.0"
+  }
+}
