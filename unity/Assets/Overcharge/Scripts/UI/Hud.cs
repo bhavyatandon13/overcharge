@@ -26,6 +26,10 @@ namespace Overcharge
         readonly RectTransform[] garageBars = new RectTransform[4];
         CanvasGroup safeGroup;
 
+        // Animation state
+        int lastPosition = 99, lastLap; bool finalLapShown, positionFlashGood, rouletteRevealPending;
+        float positionFlashUntil, rouletteUntil;
+
         RaceManager race; KartRacer player; KartItems items; Camera cam; Challenge challenge;
         RectTransform safe;
         Text positionText, lapText, timeText, speedText, centerText, toastText, bestLapText, scoreText, livesText, challengeText, itemText, chargeText;
@@ -50,6 +54,7 @@ namespace Overcharge
             race.OnPlayerFinished += hud.OnFinished;
             race.OnOvertake += (a, b) => { hud.Toast("Overtook " + b.racerName + "!  +50"); Sfx.Play("pickup", 0.5f); };
             items.OnMessage += hud.Toast;
+            items.OnPickup += _ => hud.rouletteUntil = Time.unscaledTime + 0.75f;
             player.kart.OnDriftBoost += t => { hud.Toast(t == 2 ? "SUPER DRIFT BOOST!  +25" : "Drift boost!  +25"); items.AddCharge(t == 2 ? 0.28f : 0.16f); Sfx.Play("boost", 0.6f); };
             player.kart.OnImpact += v => { ChaseCamera.Shake(Mathf.Clamp(v / 40f, 0.1f, 0.45f)); Sfx.Play("hit", 0.7f); };
             return hud;
@@ -91,7 +96,11 @@ namespace Overcharge
             safeGroup = safe.gameObject.AddComponent<CanvasGroup>(); // hidden while a menu is open
 
             var TL = new Vector2(0, 1); var TC = new Vector2(0.5f, 1); var TR = new Vector2(1, 1); var C = new Vector2(0.5f, 0.5f);
-            positionText = NewText("Position", safe, 110, TextAnchor.UpperLeft, TL, new Vector2(40, -20), new Vector2(520, 140));
+            // Frosted rounded panels behind the HUD clusters (drawn first so text sits on top).
+            Glass(safe, "PanelTL", TL, new Vector2(22, -12), new Vector2(380, 212));
+            Glass(safe, "PanelTC", TC, new Vector2(0, -12), new Vector2(470, 128));
+            Glass(safe, "PanelTR", TR, new Vector2(-22, -12), new Vector2(430, 212));
+            positionText =NewText("Position", safe, 110, TextAnchor.UpperLeft, TL, new Vector2(40, -20), new Vector2(520, 140));
             lapText = NewText("Lap", safe, 52, TextAnchor.UpperLeft, TL, new Vector2(44, -150), new Vector2(520, 70));
             timeText = NewText("Time", safe, 56, TextAnchor.UpperCenter, TC, new Vector2(0, -20), new Vector2(600, 80));
             bestLapText = NewText("BestLap", safe, 36, TextAnchor.UpperCenter, TC, new Vector2(0, -92), new Vector2(600, 50));
@@ -110,7 +119,8 @@ namespace Overcharge
             challengeText.color = new Color(0.6f, 1f, 0.8f);
 
             // Item slot (left, middle).
-            itemPanel = NewPanel("ItemSlot", safe, new Color(0, 0, 0, 0.45f));
+            itemPanel = NewPanel("ItemSlot", safe, UiKit.Glass);
+            UiKit.Style(itemPanel.GetComponent<Image>(), UiKit.Glass);
             var ir = (RectTransform)itemPanel.transform;
             ir.anchorMin = ir.anchorMax = new Vector2(0, 0.5f); ir.pivot = new Vector2(0, 0.5f);
             ir.anchoredPosition = new Vector2(40, 60); ir.sizeDelta = new Vector2(260, 130);
@@ -119,15 +129,16 @@ namespace Overcharge
             itemText = NewText("ItemName", itemPanel.transform, 50, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, -14), new Vector2(260, 80));
 
             // Supercharge bar (bottom centre).
-            var barBg = NewPanel("ChargeBar", safe, new Color(0, 0, 0, 0.55f));
+            var barBg = NewPanel("ChargeBar", safe, new Color(0, 0, 0, 0.6f));
+            UiKit.Style(barBg.GetComponent<Image>(), new Color(0, 0, 0, 0.6f));
             var br = (RectTransform)barBg.transform;
             br.anchorMin = br.anchorMax = new Vector2(0.5f, 0); br.pivot = new Vector2(0.5f, 0);
-            br.anchoredPosition = new Vector2(0, 36); br.sizeDelta = new Vector2(560, 34);
+            br.anchoredPosition = new Vector2(0, 36); br.sizeDelta = new Vector2(600, 46);
             var fill = NewRect("Fill", barBg.transform);
             chargeFill = fill; chargeFill.anchorMin = Vector2.zero; chargeFill.anchorMax = new Vector2(0, 1);
-            chargeFill.offsetMin = new Vector2(3, 3); chargeFill.offsetMax = new Vector2(-3, -3);
-            chargeFillImg = fill.gameObject.AddComponent<Image>(); chargeFillImg.color = new Color(0.3f, 0.8f, 1f);
-            chargeText = NewText("ChargeLabel", barBg.transform, 26, TextAnchor.MiddleCenter, C, Vector2.zero, new Vector2(560, 34));
+            chargeFill.offsetMin = new Vector2(5, 5); chargeFill.offsetMax = new Vector2(-5, -5);
+            chargeFillImg = fill.gameObject.AddComponent<Image>(); UiKit.Style(chargeFillImg, new Color(0.3f, 0.8f, 1f));
+            chargeText = NewText("ChargeLabel", barBg.transform, 28, TextAnchor.MiddleCenter, C, Vector2.zero, new Vector2(600, 46));
             chargeText.text = "SUPERCHARGE";
 
             // Touch buttons (phones and tablets, or after a real touch).
@@ -141,7 +152,7 @@ namespace Overcharge
             touchButtons = new[] { left, right, brake, drift, item, over };
 
             // Pause button.
-            AddButton("Pause", safe, "II", TR, new Vector2(-60, -230), new Vector2(110, 90), () => TogglePause(), 54);
+            AddButton("Pause", safe, "II", TR, new Vector2(-30, -240), new Vector2(110, 90), () => TogglePause(), 54);
 
             // Rival name tags.
             foreach (var r in race.racers)
@@ -157,6 +168,8 @@ namespace Overcharge
             welcome = NewPanel("Welcome", canvasGo.transform, new Color(0.02f, 0.02f, 0.08f, 0.82f));
             var title = NewText("Title", welcome.transform, 150, TextAnchor.MiddleCenter, C, new Vector2(0, 300), new Vector2(1500, 200));
             title.text = "OVERCHARGE"; title.color = new Color(0.3f, 1f, 1f);
+            var glowOutline = title.gameObject.AddComponent<Outline>(); glowOutline.effectColor = new Color(1f, 0.2f, 0.8f, 0.55f); glowOutline.effectDistance = new Vector2(6, -6);
+            title.gameObject.AddComponent<UiPulse>();
             var sub = NewText("Sub", welcome.transform, 52, TextAnchor.MiddleCenter, C, new Vector2(0, 190), new Vector2(1500, 80));
             sub.text = "AI KART RACER   -   beat the AI crew on Neon City"; sub.color = new Color(1f, 0.5f, 0.9f);
             bestText = NewText("Best", welcome.transform, 46, TextAnchor.MiddleCenter, C, new Vector2(0, 90), new Vector2(1500, 70));
@@ -168,6 +181,7 @@ namespace Overcharge
             BuildGarage(canvasGo.transform);
 
             howTo = NewPanel("HowTo", welcome.transform, new Color(0, 0, 0, 0.88f));
+            UiKit.Style(howTo.GetComponent<Image>(), new Color(0.02f, 0.03f, 0.09f, 0.94f));
             var hr = (RectTransform)howTo.transform;
             hr.anchorMin = hr.anchorMax = C; hr.pivot = C; hr.anchoredPosition = new Vector2(0, -80); hr.sizeDelta = new Vector2(1500, 760);
             var how = NewText("HowText", howTo.transform, 36, TextAnchor.MiddleLeft, C, Vector2.zero, new Vector2(1420, 720));
@@ -214,6 +228,7 @@ namespace Overcharge
             var TL = new Vector2(0, 1); var TC = new Vector2(0.5f, 1); var TR = new Vector2(1, 1);
             garagePanel = NewPanel("Garage", canvas, new Color(0.02f, 0.02f, 0.08f, 0.0f)); // transparent full-screen holder
             var side = NewPanel("GarageSide", garagePanel.transform, new Color(0.02f, 0.02f, 0.08f, 0.82f));
+            UiKit.Style(side.GetComponent<Image>(), new Color(0.02f, 0.03f, 0.09f, 0.82f));
             var sr = (RectTransform)side.transform;
             sr.anchorMin = new Vector2(0, 0.5f); sr.anchorMax = new Vector2(0, 0.5f); sr.pivot = new Vector2(0, 0.5f);
             sr.anchoredPosition = new Vector2(30, 0); sr.sizeDelta = new Vector2(900, 1000);
@@ -351,8 +366,33 @@ namespace Overcharge
                 if (kb != null && kb.enterKey.wasPressedThisFrame) StartRace();
             }
 
+            // Position: gold / silver / bronze, pops green when you gain a place and red when you lose one.
+            if (player.position != lastPosition && race.state == RaceState.Racing)
+            {
+                UiPop.Play(positionText, player.position < lastPosition ? 1.35f : 1.2f);
+                positionFlashUntil = Time.unscaledTime + 0.5f;
+                positionFlashGood = player.position < lastPosition;
+            }
+            lastPosition = player.position;
             positionText.text = Ordinal(player.position) + " <size=60>/ " + race.racers.Count + "</size>";
-            lapText.text = "LAP " + player.Lap(race.totalLaps) + " / " + race.totalLaps;
+            positionText.color = Time.unscaledTime < positionFlashUntil
+                ? (positionFlashGood ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.35f, 0.35f))
+                : UiKit.PositionColor(player.position);
+
+            int lap = player.Lap(race.totalLaps);
+            if (lap != lastLap && race.state == RaceState.Racing && player.crossings >= 1)
+            {
+                UiPop.Play(lapText, 1.4f);
+                if (lap == race.totalLaps && !finalLapShown)
+                {
+                    finalLapShown = true;
+                    centerText.text = "<size=150>FINAL LAP!</size>"; centerText.color = UiKit.Magenta;
+                    UiPop.Play(centerText, 1.6f); Sfx.Play("overdrive", 0.5f);
+                    Invoke(nameof(ClearCenter), 1.6f);
+                }
+            }
+            lastLap = lap;
+            lapText.text = "LAP " + lap + " / " + race.totalLaps;
             timeText.text = Format(race.state == RaceState.Menu || race.state == RaceState.Countdown ? 0f : race.raceTime);
             bestLapText.text = player.bestLap < float.MaxValue ? "Best lap " + Format(player.bestLap) : "";
             speedText.text = Mathf.RoundToInt(Mathf.Abs(player.kart.Speed) * 3.6f) + " <size=34>km/h</size>";
@@ -370,8 +410,19 @@ namespace Overcharge
 
             // Item slot and Supercharge bar.
             bool has = items.held != ItemType.None;
-            itemText.text = has ? ItemRoll.Label(items.held) : "-";
-            itemText.color = has ? ItemRoll.ColorOf(items.held) : new Color(1, 1, 1, 0.3f);
+            if (has && Time.unscaledTime < rouletteUntil)
+            {
+                // Item roulette: flick through the items before revealing the one you got.
+                var fake = (ItemType)(1 + (int)(Time.unscaledTime * 14f) % 4);
+                itemText.text = ItemRoll.Label(fake); itemText.color = ItemRoll.ColorOf(fake);
+                rouletteRevealPending = true;
+            }
+            else
+            {
+                if (has && rouletteRevealPending) { rouletteRevealPending = false; UiPop.Play(itemText, 1.6f); UiPop.Play(itemPanel.transform, 1.15f); }
+                itemText.text = has ? ItemRoll.Label(items.held) : "-";
+                itemText.color = has ? ItemRoll.ColorOf(items.held) : new Color(1, 1, 1, 0.3f);
+            }
             float c = items.Overdrive ? items.overdriveTime / KartItems.OverdriveSeconds : items.charge;
             chargeFill.anchorMax = new Vector2(Mathf.Clamp01(c), 1);
             bool ready = items.ChargeFull && !items.Overdrive;
@@ -400,6 +451,8 @@ namespace Overcharge
         void OnCountdown(int n)
         {
             centerText.text = n > 0 ? n.ToString() : "GO!";
+            centerText.color = n == 3 ? new Color(1f, 0.3f, 0.3f) : n == 2 ? new Color(1f, 0.6f, 0.2f) : n == 1 ? new Color(1f, 0.9f, 0.25f) : new Color(0.35f, 1f, 0.5f);
+            UiPop.Play(centerText, n == 0 ? 1.8f : 1.6f);
             Sfx.Play(n > 0 ? "beep" : "go");
             if (n == 0) Invoke(nameof(ClearCenter), 0.9f);
         }
@@ -453,7 +506,17 @@ namespace Overcharge
             resultButton.onClick.AddListener(() => { Sfx.Play("click"); act(); });
         }
 
-        public void Toast(string msg) { toastText.text = msg; toastUntil = Time.unscaledTime + 1.8f; }
+        public void Toast(string msg) { toastText.text = msg; toastUntil = Time.unscaledTime + 1.8f; UiPop.Play(toastText, 1.3f); }
+
+        Image Glass(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)
+        {
+            var r = NewRect(name, parent);
+            r.anchorMin = r.anchorMax = anchor; r.pivot = anchor;
+            r.anchoredPosition = pos; r.sizeDelta = size;
+            var img = UiKit.Style(r.gameObject.AddComponent<Image>(), UiKit.Glass);
+            img.raycastTarget = false;
+            return img;
+        }
 
         // ---------------------------------------------------------------- helpers
         static string Ordinal(int n) => ScoreCalculator.Ordinal(n);
@@ -493,7 +556,7 @@ namespace Overcharge
             var r = NewRect(name, parent);
             r.anchorMin = r.anchorMax = anchor; r.pivot = anchor;
             r.anchoredPosition = pos; r.sizeDelta = new Vector2(size, size);
-            var img = r.gameObject.AddComponent<Image>(); img.color = new Color(1, 1, 1, 0.22f);
+            var img = UiKit.Style(r.gameObject.AddComponent<Image>(), new Color(1, 1, 1, 0.22f));
             var hb = r.gameObject.AddComponent<HoldButton>(); hb.onChange = v => { cb(v); img.color = new Color(1, 1, 1, v ? 0.5f : 0.22f); };
             var t = NewText(name + "Label", r, label.Length > 1 ? 36 : 110, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size));
             t.text = label;
@@ -505,7 +568,8 @@ namespace Overcharge
             var r = NewRect(name, parent);
             r.anchorMin = r.anchorMax = anchor; r.pivot = anchor.x == 0.5f && anchor.y == 0.5f ? new Vector2(0.5f, 0.5f) : anchor;
             r.anchoredPosition = pos; r.sizeDelta = size;
-            var img = r.gameObject.AddComponent<Image>(); img.color = new Color(0.1f, 0.75f, 0.9f, 0.92f);
+            var img = UiKit.Style(r.gameObject.AddComponent<Image>(), new Color(0.1f, 0.75f, 0.9f, 0.95f));
+            r.gameObject.AddComponent<UiPress>();
             var b = r.gameObject.AddComponent<Button>(); b.onClick.AddListener(onClick);
             var t = NewText(name + "Label", r, fontSize, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, size);
             t.text = label;

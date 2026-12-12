@@ -56,6 +56,20 @@ namespace Overcharge.EditorTools
             Debug.Log("WebGL build OK -> " + outDir + " (" + report.summary.totalSize / (1024 * 1024) + " MB)");
         }
 
+        /// <summary>Quick Windows build used only to take real screenshots (see AutoShots). Not shipped.</summary>
+        public static void BuildWindowsShots()
+        {
+            string projectRoot = Directory.GetParent(Application.dataPath).FullName;
+            string exe = Path.GetFullPath(Path.Combine(projectRoot, "..", "builds", "win", "Overcharge.exe"));
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = GetEnabledScenes(), locationPathName = exe,
+                target = BuildTarget.StandaloneWindows64, options = BuildOptions.None,
+            });
+            Debug.Log("Windows build: " + report.summary.result + " -> " + exe);
+            if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
         private static string[] GetEnabledScenes()
         {
             var scenes = EditorBuildSettings.scenes;

@@ -54,13 +54,20 @@ namespace Overcharge.EditorTools
             var boot = new GameObject("Game").AddComponent<GameBootstrap>();
             boot.kartBase     = Mat("Kart",         new Color(0.8f, 0.8f, 0.8f), 0.55f, 0.15f, null);
             boot.road         = Road();
-            boot.wall         = Mat("Wall",         new Color(0.16f, 0.16f, 0.2f), 0.45f, 0.1f, null);
+            boot.wall         = Mat("Wall",         new Color(0.5f, 0.5f, 0.56f), 0.35f, 0f, null);
+            var concrete = TextureGen.LoadPath(TextureGen.PH + "/concrete_wall_003_diff_1k.jpg");
+            if (concrete != null)
+            {
+                boot.wall.SetTexture("_BaseMap", concrete);
+                boot.wall.SetTexture("_BumpMap", TextureGen.LoadPath(TextureGen.PH + "/concrete_wall_003_nor_gl_1k.jpg"));
+                boot.wall.EnableKeyword("_NORMALMAP");
+            }
             boot.neonLeft     = Mat("NeonCyan",     new Color(0.0f, 0.9f, 1f), 0.2f, 0f, new Color(0f, 4.2f, 5f));
             boot.neonRight    = Mat("NeonMagenta",  new Color(1f, 0.1f, 0.8f), 0.2f, 0f, new Color(5f, 0.3f, 4f));
             boot.ground       = Mat("Ground",       new Color(0.02f, 0.02f, 0.035f), 0.3f, 0f, null);
             boot.building     = Building();
             boot.buildingNeon = Mat("BuildingNeon", new Color(1f, 0.5f, 0.1f), 0.2f, 0f, new Color(4.5f, 1.8f, 0.3f));
-            boot.centreLine   = Mat("CentreLine",   new Color(1f, 1f, 1f), 0.2f, 0f, new Color(1.6f, 1.6f, 1.6f));
+            boot.centreLine   = Mat("CentreLine",   new Color(1f, 1f, 1f), 0.2f, 0f, new Color(0.9f, 0.9f, 0.9f));
             boot.itemBoxMat   = Mat("ItemBox",      new Color(1f, 0.8f, 0.2f), 0.4f, 0f, new Color(4f, 2f, 4.4f));
             boot.boostPadMat  = Mat("BoostPad",     new Color(0.2f, 1f, 0.4f), 0.2f, 0f, new Color(0.8f, 4.5f, 1.4f));
             boot.oilMat       = Mat("Oil",          new Color(0.03f, 0.02f, 0.06f), 0.98f, 0.2f, new Color(0.25f, 0.1f, 0.5f));
@@ -120,9 +127,22 @@ namespace Overcharge.EditorTools
         static Material Road()
         {
             var m = Mat("Road", Color.white, 1f, 0f, null);
-            m.SetTexture("_BaseMap", TextureGen.Load("Asphalt"));
-            m.SetTexture("_BumpMap", TextureGen.Load("AsphaltNormal"));
-            m.SetFloat("_BumpScale", 0.7f);
+            var scan = TextureGen.Load("RoadAlbedo");
+            if (scan != null)
+            {
+                // Scanned asphalt tiles every 4 m (road is 18 m wide; road UV v = metres / 8).
+                m.SetTexture("_BaseMap", scan);
+                m.SetTexture("_BumpMap", TextureGen.LoadPath(TextureGen.PH + "/asphalt_track_nor_gl_1k.jpg"));
+                m.SetTextureScale("_BaseMap", new Vector2(4.5f, 2f));
+                m.SetFloat("_BumpScale", 1f);
+            }
+            else
+            {
+                m.SetTexture("_BaseMap", TextureGen.Load("Asphalt"));
+                m.SetTexture("_BumpMap", TextureGen.Load("AsphaltNormal"));
+                m.SetTextureScale("_BaseMap", Vector2.one);
+                m.SetFloat("_BumpScale", 0.7f);
+            }
             m.EnableKeyword("_NORMALMAP");
             // Smoothness comes from the texture's alpha: puddles are glossy, dry asphalt less so.
             m.SetFloat("_SmoothnessTextureChannel", 1f);
@@ -134,7 +154,7 @@ namespace Overcharge.EditorTools
 
         static Material Building()
         {
-            var m = Mat("Building", Color.white, 0.75f, 0.25f, new Color(2.8f, 2.8f, 2.8f));
+            var m = Mat("Building", Color.white, 0.75f, 0.25f, new Color(2.4f, 2.4f, 2.4f));
             m.SetTexture("_BaseMap", TextureGen.Load("Windows"));
             m.SetTexture("_EmissionMap", TextureGen.Load("WindowsEmission"));
             EditorUtility.SetDirty(m);

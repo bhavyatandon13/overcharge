@@ -28,6 +28,58 @@ namespace Overcharge.EditorTools
             Import("Smoke", false, TextureWrapMode.Clamp, 128);
             Import("Kerb", false, TextureWrapMode.Repeat, 128);
             Import("Skid", false, TextureWrapMode.Clamp, 64);
+
+            // Photo-scanned CC0 textures from Poly Haven (see docs/CREDITS.md).
+            if (File.Exists(PH + "/asphalt_track_diff_1k.jpg"))
+            {
+                RoadFromScan();
+                AssetDatabase.Refresh();
+                Import("RoadAlbedo", false, TextureWrapMode.Repeat, 1024);
+                ImportPath(PH + "/asphalt_track_nor_gl_1k.jpg", true);
+                ImportPath(PH + "/concrete_wall_003_diff_1k.jpg", false);
+                ImportPath(PH + "/concrete_wall_003_nor_gl_1k.jpg", true);
+            }
+        }
+
+        public const string PH = Dir + "/PolyHaven";
+        public static Texture2D LoadPath(string path) => AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+
+        static void ImportPath(string path, bool normal)
+        {
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (imp == null) return;
+            imp.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            imp.wrapMode = TextureWrapMode.Repeat;
+            imp.maxTextureSize = 1024;
+            imp.anisoLevel = 4;
+            imp.SaveAndReimport();
+        }
+
+        /// <summary>
+        /// Scanned race-track asphalt, darkened for night, with a wetness channel in alpha (URP reads smoothness from
+        /// there): the scan's roughness gives the base gloss and a noise mask adds glossy puddles.
+        /// </summary>
+        static void RoadFromScan()
+        {
+            var diff = new Texture2D(2, 2); diff.LoadImage(File.ReadAllBytes(PH + "/asphalt_track_diff_1k.jpg"));
+            var rough = new Texture2D(2, 2); rough.LoadImage(File.ReadAllBytes(PH + "/asphalt_track_rough_1k.jpg"));
+            int s = diff.width;
+            var d = diff.GetPixels(); var r = rough.GetPixels();
+            var outPx = new Color[s * s];
+            for (int y = 0; y < s; y++)
+                for (int x = 0; x < s; x++)
+                {
+                    int i = y * s + x;
+                    float u = x / (float)s, v = y / (float)s;
+                    float puddle = Mathf.Clamp01((Fbm(u * 2f + 7f, v * 2f + 2f, 3) - 0.5f) * 5f);
+                    float smooth = Mathf.Lerp(1f - r[i].r, 0.96f, puddle * 0.8f);
+                    Color c = d[i] * Mathf.Lerp(0.8f, 0.55f, puddle); // wet patches read darker
+                    c.a = Mathf.Clamp01(smooth * 0.9f + 0.05f);
+                    outPx[i] = c;
+                }
+            var t = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            t.SetPixels(outPx); t.Apply();
+            Save("RoadAlbedo", t);
         }
 
         public static Texture2D Load(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "/" + name + ".png");
@@ -109,8 +161,8 @@ namespace Overcharge.EditorTools
                 for (int cx = 0; cx < cells; cx++)
                 {
                     double r = rng.NextDouble();
-                    Color lit = r < 0.30 ? new Color(1f, 0.82f, 0.52f) : r < 0.42 ? new Color(0.62f, 0.82f, 1f) : r < 0.45 ? new Color(1f, 0.35f, 0.8f) : Color.black;
-                    float dim = 0.55f + (float)rng.NextDouble() * 0.45f;
+                    Color lit = r < 0.32 ? new Color(1f, 0.82f, 0.52f) : r < 0.45 ? new Color(0.62f, 0.82f, 1f) : r < 0.50 ? new Color(1f, 0.35f, 0.8f) : Color.black;
+                    float dim = 0.25f + (float)rng.NextDouble() * 0.75f; // offices at different brightness, not a wall of white
                     for (int y = 0; y < cell; y++)
                         for (int x = 0; x < cell; x++)
                         {

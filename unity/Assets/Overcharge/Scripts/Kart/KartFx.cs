@@ -23,7 +23,9 @@ namespace Overcharge
             var t = kart.transform;
             fx.sparkL = MakeSystem(t, "SparksL", new Vector3(-0.85f, 0.15f, -0.95f), new Vector3(-0.5f, 0.6f, -1f), 0.35f, 4f, 0.18f, GameAssets.particle, 0.8f);
             fx.sparkR = MakeSystem(t, "SparksR", new Vector3(0.85f, 0.15f, -0.95f), new Vector3(0.5f, 0.6f, -1f), 0.35f, 4f, 0.18f, GameAssets.particle, 0.8f);
-            fx.flame = MakeSystem(t, "Flame", new Vector3(0f, 0.5f, -1.5f), new Vector3(0f, 0.05f, -1f), 0.22f, 7f, 0.42f, GameAssets.particle, 0f);
+            fx.flame = MakeSystem(t, "Flame", new Vector3(0f, 0.5f, -1.5f), new Vector3(0f, 0.05f, -1f), 0.12f, 9f, 0.28f, GameAssets.particle, 0f);
+            var fm = fx.flame.main; fm.simulationSpace = ParticleSystemSimulationSpace.Local; // a jet attached to the kart, not a trail of blobs
+            var fs = fx.flame.sizeOverLifetime; fs.enabled = true; fs.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 1f, 1, 0.2f));
             fx.smoke = MakeSystem(t, "Smoke", new Vector3(0f, 0.25f, -1.0f), new Vector3(0f, 0.8f, -1f), 1.1f, 1.6f, 1.4f, GameAssets.smoke, -0.05f);
             var sm = fx.smoke.main; sm.startSize = new ParticleSystem.MinMaxCurve(1.0f, 2.0f);
             var sz = fx.smoke.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 2.2f));

@@ -42,7 +42,7 @@ namespace Overcharge
 
             // Quality tiers: phones keep the light "Mobile" settings (lower render scale, no soft shadows),
             // laptops/desktops switch to "PC" (full resolution, soft shadows).
-            bool mobile = Application.isMobilePlatform;
+            bool mobile = Application.isMobilePlatform || AutoShots.MobileLook;
             if (!mobile && QualitySettings.names.Length > 1) QualitySettings.SetQualityLevel(1, true);
 
             // Sky and mood: neon night. The night-sky panorama is the scene's skybox (set by SceneBuilder).

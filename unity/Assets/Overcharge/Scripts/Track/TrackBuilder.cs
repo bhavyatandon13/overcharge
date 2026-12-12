@@ -50,6 +50,19 @@ namespace Overcharge
             dashMesh.SetVertices(dashes); dashMesh.SetTriangles(dashIdx, 0); dashMesh.RecalculateNormals();
             AddMesh(root, "CentreLine", dashMesh, m.centreLine, false, null);
 
+            // Solid white edge lines, 0.6 m in from each road edge.
+            foreach (int side in new[] { -1, 1 })
+            {
+                var ea = new Vector3[n]; var eb = new Vector3[n];
+                for (int i = 0; i < n; i++)
+                {
+                    ea[i] = path.pos[i] + path.right[i] * side * (hw - 0.85f) + Vector3.up * 0.05f;
+                    eb[i] = path.pos[i] + path.right[i] * side * (hw - 0.6f) + Vector3.up * 0.05f;
+                }
+                // Strip(left rail, right rail, flip:true) faces up, so pass the rail further to the left first.
+                AddMesh(root, "EdgeLine", Strip(side < 0 ? eb : ea, side < 0 ? ea : eb, true, 0f, path), m.centreLine, false, null);
+            }
+
             // --- Chequered-style start/finish line (glowing) ---
             {
                 Vector3 a = path.pos[0] - path.right[0] * hw + Vector3.up * 0.06f;
@@ -104,13 +117,15 @@ namespace Overcharge
 
             bool innerFlip = side > 0, outerFlip = side < 0;
             var combine = new CombineInstance[3];
-            combine[0].mesh = Strip(innerLow, innerTop, innerFlip, 0f, path);
-            combine[1].mesh = Strip(innerTop, outerTop, innerFlip, 0f, path);
-            combine[2].mesh = Strip(outerLow, outerTop, outerFlip, 0f, path);
+            // UV v = metres / 2 so the concrete texture tiles at real size along the barrier.
+            combine[0].mesh = Strip(innerLow, innerTop, innerFlip, 0.5f, path);
+            combine[1].mesh = Strip(innerTop, outerTop, innerFlip, 0.5f, path);
+            combine[2].mesh = Strip(outerLow, outerTop, outerFlip, 0.5f, path);
             for (int c = 0; c < 3; c++) combine[c].transform = Matrix4x4.identity;
             var body = new Mesh { name = "Wall" };
             body.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             body.CombineMeshes(combine, true, false);
+            body.RecalculateTangents(); // for the concrete normal map
             // Collider: a taller invisible fence so karts never hop the low barrier.
             var fenceTop = new Vector3[n];
             for (int i = 0; i < n; i++) fenceTop[i] = innerLow[i] + Vector3.up * 3f;

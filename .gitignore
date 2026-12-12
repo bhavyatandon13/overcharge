@@ -38,3 +38,6 @@ desktop.ini
 
 # Local screenshots from SnapshotTests
 shots/
+
+# Local test builds
+builds/
