@@ -4,8 +4,10 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const KB_DIR = path.join(process.cwd(), "api", "kb");
+// Resolve next to this file (works locally and on Vercel, where files live under /var/task/web/...).
+const KB_DIR = fileURLToPath(new URL("../kb/", import.meta.url));
 const STOP = new Set(["the", "a", "an", "and", "or", "to", "of", "in", "on", "at", "is", "it", "you", "your", "for", "with", "this", "that", "as", "by", "be", "are", "from", "so", "if", "than", "then", "after", "before", "into", "out", "up", "m", "s"]);
 
 let cache = null;

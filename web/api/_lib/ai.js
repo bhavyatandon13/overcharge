@@ -6,6 +6,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { EngineerOut, ChallengeOut, CoachOut, ChallengeTypes } from "./schemas.js";
@@ -14,7 +15,7 @@ import { buildQuery, retrieve } from "./retrieval.js";
 export const MODELS = { engineer: "claude-haiku-5-5", challenge: "claude-haiku-5-5", coach: "claude-sonnet-5-5" };
 const TIMEOUT_MS = 7500; // leaves headroom inside the 8 s budget
 
-const PROMPT_DIR = path.join(process.cwd(), "api", "prompts");
+const PROMPT_DIR = fileURLToPath(new URL("../prompts/", import.meta.url));
 const prompt = (name) => fs.readFileSync(path.join(PROMPT_DIR, name + ".md"), "utf8");
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo));
