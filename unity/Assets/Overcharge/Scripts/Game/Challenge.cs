@@ -29,6 +29,27 @@ namespace Overcharge
             }
         }
 
+        /// <summary>Turn the AI's challenge into a checkable one. Unknown types fall back to a built-in challenge.</summary>
+        public static Challenge FromAi(AiChallenge a, System.Random rng)
+        {
+            if (a == null || string.IsNullOrEmpty(a.type)) return Pick(rng);
+            var c = new Challenge { text = string.IsNullOrEmpty(a.text) ? "AI challenge" : a.text, target = a.target, lap = Mathf.Clamp(a.lap, 1, 3) };
+            switch (a.type)
+            {
+                case "no_wall_hits_lap": c.type = ChallengeType.NoWallHitsLap; break;
+                case "finish_position_at_least": c.type = ChallengeType.FinishPositionAtLeast; c.target = Mathf.Clamp(Mathf.Round(a.target), 1, 5); break;
+                case "overtakes_at_least": c.type = ChallengeType.OvertakesAtLeast; c.target = Mathf.Clamp(Mathf.Round(a.target), 1, 8); break;
+                case "drift_boosts_at_least": c.type = ChallengeType.DriftBoostsAtLeast; c.target = Mathf.Clamp(Mathf.Round(a.target), 1, 8); break;
+                case "item_hits_at_least": c.type = ChallengeType.ItemHitsAtLeast; c.target = Mathf.Clamp(Mathf.Round(a.target), 1, 4); break;
+                case "lap_time_under": c.type = ChallengeType.LapTimeUnder; c.target = Mathf.Clamp(a.target, 20f, 120f); break;
+                default: return Pick(rng);
+            }
+            c.fromAi = a.source == "claude";
+            return c;
+        }
+
+        public bool fromAi;
+
         /// <summary>Check progress. Once done it stays done.</summary>
         public bool Check(KartRacer player, KartItems items, int finishPosition)
         {

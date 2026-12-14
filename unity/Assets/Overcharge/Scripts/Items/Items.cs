@@ -74,6 +74,14 @@ namespace Overcharge
             var racer = relay.kart.GetComponent<KartRacer>();
             int pos = racer != null ? racer.position : 3;
             int total = RaceManager.Current != null ? RaceManager.Current.racers.Count : 6;
+            // Rivals' item odds come from the AI Race Engineer: "low" = half the boxes give them nothing,
+            // "high" = they get back-of-the-pack (stronger) items wherever they are.
+            if (!relay.kart.IsPlayer)
+            {
+                string odds = GameSession.Difficulty.itemOdds;
+                if (odds == "low" && Random.value < 0.5f) { rend.enabled = false; col.enabled = false; hiddenUntil = Time.time + respawnTime; return; }
+                if (odds == "high") pos = total;
+            }
             items.GiveItem(ItemRoll.Roll(pos, total));
             rend.enabled = false; col.enabled = false; hiddenUntil = Time.time + respawnTime;
         }

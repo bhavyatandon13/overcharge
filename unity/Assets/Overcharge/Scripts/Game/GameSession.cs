@@ -61,6 +61,68 @@ namespace Overcharge
             return true;
         }
 
+        // ---- AI state carried into the next race (saved in the browser) ----
+        /// <summary>Rival settings chosen by the AI Race Engineer (or the starting defaults).</summary>
+        public static DifficultySettings Difficulty
+        {
+            get
+            {
+                var json = PlayerPrefs.GetString("oc_difficulty", "");
+                return string.IsNullOrEmpty(json) ? new DifficultySettings() : JsonUtility.FromJson<DifficultySettings>(json);
+            }
+            set { PlayerPrefs.SetString("oc_difficulty", JsonUtility.ToJson(value)); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>The player's last 5 races, sent to Claude so it can see trends.</summary>
+        public static System.Collections.Generic.List<PastRace> History
+        {
+            get
+            {
+                var json = PlayerPrefs.GetString("oc_history", "");
+                return string.IsNullOrEmpty(json) ? new System.Collections.Generic.List<PastRace>() : JsonUtility.FromJson<PastRaceList>(json).races;
+            }
+        }
+
+        public static void AddToHistory(PastRace r)
+        {
+            var list = History;
+            list.Add(r);
+            while (list.Count > 5) list.RemoveAt(0);
+            PlayerPrefs.SetString("oc_history", JsonUtility.ToJson(new PastRaceList { races = list }));
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>Anonymous random id for this browser, used only to count play sessions.</summary>
+        public static string SessionId
+        {
+            get
+            {
+                var id = PlayerPrefs.GetString("oc_session", "");
+                if (string.IsNullOrEmpty(id)) { id = System.Guid.NewGuid().ToString("N"); PlayerPrefs.SetString("oc_session", id); PlayerPrefs.Save(); }
+                return id;
+            }
+        }
+
+        public static AiChallenge NextChallenge;   // from the AI, used by the next race
+        public static AiResponse LastAi;
+        public static string LastOutcome = "quit";
+        public static int ErrorCount;
+
+        /// <summary>Store what the AI decided so the next race uses it.</summary>
+        public static void ApplyAi(AiResponse r)
+        {
+            LastAi = r;
+            if (r.engineer != null)
+                Difficulty = new DifficultySettings
+                {
+                    rivalSpeed = Mathf.Clamp(r.engineer.rivalSpeed, 0.8f, 1.05f),
+                    aggression = Mathf.Clamp01(r.engineer.aggression),
+                    itemOdds = r.engineer.itemOdds == "low" || r.engineer.itemOdds == "high" ? r.engineer.itemOdds : "normal",
+                    reactionDelay = Mathf.Clamp(r.engineer.reactionDelay, 0.05f, 0.4f),
+                };
+            NextChallenge = r.challenge;
+        }
+
         public enum Outcome { Win, LostLife, GameOver }
 
         public class RaceResult

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "nc_c1",
+    "title": "Corner 1: Arcade Kink",
+    "corner": "C1",
+    "tags": ["neon_city", "corner", "C1", "left", "fast", "braking", "line", "wall_hits"],
+    "text": "Fast 32 degree left at 141-204 m, at the end of the main straight after the first boost pad. No braking needed: lift the gas for a moment and turn in from the right side of the road. Karts that stay wide hit the right wall on exit. Do not drift here; a drift scrubs more speed than it gives back."
+  },
+  {
+    "id": "nc_c2",
+    "title": "Corner 2: Skyline Sweeper",
+    "corner": "C2",
+    "tags": ["neon_city", "corner", "C2", "left", "long", "sweeper", "drift", "mini_turbo", "boost_pad", "item_box"],
+    "text": "Long 146 degree left from 219 m to 531 m. Take the boost pad at the entry on the left side, then start a drift early and hold it: this is the best place on the track for an orange mini-turbo. The item box row in the middle of the sweeper is easy to collect. A second boost pad sits on the right near the exit, so drift wide out of the corner to reach it."
+  },
+  {
+    "id": "nc_c3",
+    "title": "Corner 3: Plaza Left",
+    "corner": "C3",
+    "tags": ["neon_city", "corner", "C3", "left", "medium", "braking", "line", "wall_hits"],
+    "text": "Medium 44 degree left at 546-595 m, right after the sweeper. Straighten the kart before you arrive; carrying a drift straight from Corner 2 into Corner 3 sends you into the outside wall. Brief brake or lift, aim for the inside kerb, then go full gas because Corner 4 comes quickly."
+  },
+  {
+    "id": "nc_c4",
+    "title": "Corner 4: Neon Chicane (right)",
+    "corner": "C4",
+    "tags": ["neon_city", "corner", "C4", "right", "chicane", "braking", "line", "item_box", "wall_hits"],
+    "text": "The only right-hander, 53 degrees at 631-670 m, first half of the chicane. Brake a little before the item box row, which sits right at the entry, then cut close to the right kerb. Most time is lost here by turning in late and running wide into Corner 5. Keep the kart pointed so you can switch left straight away."
+  },
+  {
+    "id": "nc_c5",
+    "title": "Corner 5: Chicane Exit (left)",
+    "corner": "C5",
+    "tags": ["neon_city", "corner", "C5", "left", "chicane", "line", "exit_speed", "wall_hits"],
+    "text": "42 degree left at 691-730 m, second half of the chicane. Your exit here decides your speed onto the boost pad at the start of the final horseshoe, so give up a little entry speed for a clean exit. Hitting the wall here is the most common mistake on Neon City."
+  },
+  {
+    "id": "nc_c6",
+    "title": "Corner 6: Harbour Horseshoe",
+    "corner": "C6",
+    "tags": ["neon_city", "corner", "C6", "left", "long", "sweeper", "drift", "mini_turbo", "boost_pad", "item_box", "exit_speed"],
+    "text": "Huge 160 degree left from 745 m to 1063 m that leads onto the main straight. Hit the boost pad at the entry, drift through the middle and release an orange mini-turbo past the item box row. The last boost pad, just before the exit, launches you down the straight, so a good exit here is worth more than any other corner. Save Overdrive for the straight that follows."
+  },
+  {
+    "id": "nc_straight",
+    "title": "Main straight and start line",
+    "corner": "",
+    "tags": ["neon_city", "straight", "boost", "overdrive", "item_box", "overtake"],
+    "text": "The main straight runs from the exit of Corner 6 through the start line to Corner 1 (about 175 m). The first boost pad is 55 m after the line and the first item box row is at 110 m. This is the best place to fire Boost items and Overdrive and to overtake, because there is room to pass on either side."
+  }
+]

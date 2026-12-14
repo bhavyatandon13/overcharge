@@ -22,6 +22,12 @@ namespace Overcharge
 
         public int Count => pos.Length;
 
+        /// <summary>A corner of the circuit, found from the spline's curvature. IDs (C1, C2...) run from the start line.</summary>
+        [System.Serializable]
+        public struct Corner { public int id; public int start, end, apex; public float turnDegrees; public int direction; } // direction +1 right, -1 left
+        public Corner[] corners = new Corner[0];
+        public int[] cornerOf;   // waypoint -> corner index in 'corners', or -1 on a straight
+
         /// <summary>Create a closed spline from knot positions and sample it into waypoints.</summary>
         public static TrackPath Create(GameObject host, Vector3[] knots, float halfWidth, float spacing = 3f)
         {
@@ -64,6 +70,50 @@ namespace Overcharge
                 if (i > 0) cum[i] = cum[i - 1] + Vector3.Distance(pos[i - 1], pos[i]);
             }
             totalLength = cum[n - 1] + Vector3.Distance(pos[n - 1], pos[0]);
+            FindCorners();
+        }
+
+        /// <summary>
+        /// Marks every waypoint where the road bends, joins nearby bends into one corner, and numbers corners in
+        /// race order. The same rule (9 degrees over 12 waypoints) places the kerbs, so corners match what you see.
+        /// </summary>
+        void FindCorners()
+        {
+            // The circuit curves gently almost everywhere, so a corner is a *peak* of curvature: the waypoint that bends
+            // more than everything within ~30 m, spreading out until the bend drops below half its peak.
+            int n = Count;
+            var ang = new float[n];
+            for (int i = 0; i < n; i++) ang[i] = Vector3.Angle(tan[Wrap(i - 6)], tan[Wrap(i + 6)]);
+            var list = new System.Collections.Generic.List<Corner>();
+            var taken = new bool[n];
+            var order = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < n; i++) order.Add(i);
+            order.Sort((x, y) => ang[y].CompareTo(ang[x]));           // strongest bends first
+            foreach (int p in order)
+            {
+                if (ang[p] < 12f) break;                             // gentle curves are not corners
+                if (taken[p]) continue;
+                float edge = Mathf.Max(6f, ang[p] * 0.5f);
+                int a = p, b = p;
+                for (int k = 1; k < n / 4 && ang[Wrap(p - k)] > edge && !taken[Wrap(p - k)]; k++) a = Wrap(p - k);
+                for (int k = 1; k < n / 4 && ang[Wrap(p + k)] > edge && !taken[Wrap(p + k)]; k++) b = Wrap(p + k);
+                int len = Wrap(b - a) + 1;
+                if (len < 6) continue;
+                for (int i = a; ; i = Wrap(i + 1)) { taken[i] = true; if (i == b) break; }
+                // keep a small buffer so neighbouring corners stay separate
+                for (int k = 1; k <= 4; k++) { taken[Wrap(a - k)] = true; taken[Wrap(b + k)] = true; }
+                float signed = Vector3.SignedAngle(tan[Wrap(a - 6)], tan[Wrap(b + 6)], Vector3.up);
+                list.Add(new Corner { start = a, end = b, apex = p, turnDegrees = Mathf.Abs(signed), direction = signed >= 0 ? 1 : -1 });
+            }
+            list.Sort((x, y) => cum[x.start].CompareTo(cum[y.start]));
+            corners = list.ToArray();
+            cornerOf = new int[n];
+            for (int i = 0; i < n; i++) cornerOf[i] = -1;
+            for (int c = 0; c < corners.Length; c++)
+            {
+                corners[c].id = c + 1;
+                for (int i = corners[c].start; ; i = Wrap(i + 1)) { cornerOf[i] = c; if (i == corners[c].end) break; }
+            }
         }
 
         public int Wrap(int i) => ((i % Count) + Count) % Count;

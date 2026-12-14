@@ -18,6 +18,7 @@ namespace Overcharge
         public float shieldTime;
         public float overdriveTime;
         public int itemHits;            // rivals this kart has hit with Oil / EMP (scores points, feeds challenges)
+        public int itemsPickedUp, itemsUsed; // for the AI Coach ("you collected 4 items but used 1")
 
         public bool Overdrive => overdriveTime > 0f;
         public bool Shielded => shieldTime > 0f || Overdrive;
@@ -46,6 +47,7 @@ namespace Overcharge
         public void GiveItem(ItemType t)
         {
             held = t;
+            itemsPickedUp++;
             OnPickup?.Invoke(t);
             if (kart.IsPlayer) Sfx.Play("pickup");
         }
@@ -79,6 +81,7 @@ namespace Overcharge
                     break;
             }
             held = ItemType.None;
+            itemsUsed++;
             return true;
         }
 

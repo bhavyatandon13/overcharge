@@ -55,6 +55,21 @@ namespace Overcharge.Tests
         }
 
         [Test]
+        public void Corners_AreFound_NumberedInRaceOrder_AndMatchTheKnowledgeBase()
+        {
+            var p = MakePath();
+            Assert.AreEqual(6, p.corners.Length, "the RAG notes in web/api/kb/neon_city.json describe 6 corners");
+            for (int c = 0; c < p.corners.Length; c++)
+            {
+                Assert.AreEqual(c + 1, p.corners[c].id);
+                if (c > 0) Assert.Greater(p.cum[p.corners[c].start], p.cum[p.corners[c - 1].start]);
+                Assert.AreEqual(c, p.cornerOf[p.corners[c].apex]);
+            }
+            Assert.AreEqual(1, p.corners[3].direction, "Corner 4 is the only right-hander");
+            Object.DestroyImmediate(p.gameObject);
+        }
+
+        [Test]
         public void TurnAhead_IsLargerInACornerThanOnAStraight()
         {
             var p = MakePath();

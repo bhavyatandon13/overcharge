@@ -136,12 +136,14 @@ namespace Overcharge
                 {
                     ai.personality = Rivals[rival].personality;
                     ai.laneOffset = Rivals[rival].lane;
+                    // Settings chosen by the AI Race Engineer after the previous race (defaults on a first race).
+                    var tuned = GameSession.Difficulty;
                     ai.difficulty = new DifficultyProfile
                     {
-                        speedMultiplier = difficulty.speedMultiplier,
+                        speedMultiplier = Mathf.Clamp(tuned.rivalSpeed, 0.8f, 1.05f),
                         steeringPrecision = difficulty.steeringPrecision,
-                        itemAggression = difficulty.itemAggression,
-                        reactionDelay = difficulty.reactionDelay,
+                        itemAggression = Mathf.Clamp01(tuned.aggression),
+                        reactionDelay = Mathf.Clamp(tuned.reactionDelay, 0.05f, 0.4f),
                     };
                     rival++;
                 }
@@ -180,7 +182,8 @@ namespace Overcharge
             sun.shadowStrength = 0.7f;
 
             Sfx.Init(player.kart);
-            var challenge = Challenge.Pick(new System.Random());
+            // The AI Challenge Generator's pick from the last race, or a built-in one on a first race.
+            var challenge = Challenge.FromAi(GameSession.NextChallenge, new System.Random());
             Hud.PreviewCar = idx => ShowCar(player, idx);   // the Garage swaps the player's car live behind its panel
             Hud.Create(Race, player, playerItems, cam, challenge);
         }

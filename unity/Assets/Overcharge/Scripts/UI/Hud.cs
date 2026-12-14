@@ -36,7 +36,7 @@ namespace Overcharge
         RectTransform chargeFill; Image chargeFillImg;
         GameObject welcome, howTo, pausePanel, resultPanel, rotateOverlay, itemPanel;
         GameObject[] touchButtons;
-        Text resultTitle, resultLabels, resultPoints, resultFooter;
+        Text resultTitle, resultLabels, resultPoints, resultFooter, coachText;
         Button resultButton;
         Text bestText;
         float toastUntil; bool finishedShown, challengeAnnounced;
@@ -205,8 +205,15 @@ namespace Overcharge
             // Results.
             resultPanel = NewPanel("Results", canvasGo.transform, new Color(0.02f, 0.02f, 0.08f, 0.9f));
             resultTitle = NewText("ResultTitle", resultPanel.transform, 110, TextAnchor.MiddleCenter, C, new Vector2(0, 380), new Vector2(1600, 150));
-            resultLabels = NewText("ResultLabels", resultPanel.transform, 46, TextAnchor.UpperLeft, C, new Vector2(-300, 230), new Vector2(760, 520));
-            resultPoints = NewText("ResultPoints", resultPanel.transform, 46, TextAnchor.UpperRight, C, new Vector2(500, 230), new Vector2(380, 520));
+            // Points breakdown on the left, AI Coach on the right.
+            resultLabels = NewText("ResultLabels", resultPanel.transform, 42, TextAnchor.UpperLeft, C, new Vector2(-560, 40), new Vector2(560, 520));
+            resultPoints = NewText("ResultPoints", resultPanel.transform, 42, TextAnchor.UpperRight, C, new Vector2(-130, 40), new Vector2(240, 520));
+            var coachBg = Glass(resultPanel.transform, "CoachPanel", C, new Vector2(400, 40), new Vector2(860, 520));
+            coachBg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            var coachTitle = NewText("CoachTitle", coachBg.transform, 40, TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(28, -18), new Vector2(800, 56));
+            coachTitle.text = "AI COACH"; coachTitle.color = UiKit.Cyan;
+            coachText = NewText("CoachText", coachBg.transform, 31, TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(28, -78), new Vector2(804, 430));
+            coachText.horizontalOverflow = HorizontalWrapMode.Wrap;
             resultPoints.color = new Color(1f, 0.9f, 0.4f);
             resultFooter = NewText("ResultFooter", resultPanel.transform, 42, TextAnchor.MiddleCenter, C, new Vector2(0, -250), new Vector2(1600, 120));
             resultButton = AddButton("ResultBtn", resultPanel.transform, "RACE AGAIN", C, new Vector2(0, -380), new Vector2(620, 120), () => { }, 56);
@@ -403,7 +410,8 @@ namespace Overcharge
             if (challenge != null)
             {
                 bool done = challenge.Check(player, items, 0);
-                challengeText.text = (done ? "CHALLENGE COMPLETE  +300  " : "CHALLENGE  ") + challenge.text;
+                string tag = challenge.fromAi ? "AI CHALLENGE  " : "CHALLENGE  ";
+                challengeText.text = (done ? "CHALLENGE COMPLETE  +300  " : tag) + challenge.text;
                 challengeText.color = done ? new Color(0.4f, 1f, 0.5f) : new Color(0.6f, 1f, 0.8f);
                 if (done && !challengeAnnounced) { challengeAnnounced = true; Toast("Challenge complete!  +300"); Sfx.Play("win", 0.6f); }
             }
@@ -469,6 +477,14 @@ namespace Overcharge
             Sfx.Play(res.outcome == GameSession.Outcome.Win ? "win" : "lose");
             resultPanel.SetActive(true);
 
+            // Race ends -> send the summary to Claude (Engineer + Challenge + RAG Coach). The reply fills the coach
+            // panel and sets up the next race. The summary carries the previous races; this one joins history after.
+            GameSession.LastOutcome = res.outcome == GameSession.Outcome.Win ? "win" : res.outcome == GameSession.Outcome.LostLife ? "lost_life" : "game_over";
+            var summary = RaceSummary.Build(race, player, items, challenge);
+            GameSession.AddToHistory(summary.ToPast());
+            coachText.text = "<color=#9aa0d8>Your AI coach is reviewing the race...</color>";
+            AiClient.RequestRaceAi(summary, ShowCoach);
+
             var labels = new StringBuilder(); var pts = new StringBuilder();
             foreach (var l in res.lines) { labels.AppendLine(l.label); pts.AppendLine(l.points > 0 ? "+" + l.points : (l.label.StartsWith("Finished") ? "0" : "")); }
             if (res.outcome == GameSession.Outcome.Win) { labels.AppendLine("\n<b>RACE TOTAL</b>"); pts.AppendLine("\n<b>" + res.total + "</b>"); }
@@ -497,6 +513,26 @@ namespace Overcharge
                     SetResultButton("NEW RUN", () => { GameSession.NewRun(); GameSession.SkipWelcome = true; ReloadScene(); });
                     break;
             }
+        }
+
+        /// <summary>Show Claude's coaching tips, what the notes were based on, and what changes in the next race.</summary>
+        void ShowCoach(AiResponse r)
+        {
+            if (this == null || coachText == null) return; // scene already reloaded
+            var sb = new StringBuilder();
+            if (r.coach?.tips != null)
+                foreach (var t in r.coach.tips)
+                    sb.Append("<color=#4DFFFF>></color> ").Append(t.text).Append("\n\n");
+            if (r.coach?.basedOn != null && r.coach.basedOn.Length > 0)
+                sb.Append("<size=24><color=#9aa0d8>Based on: ").Append(string.Join(", ", r.coach.basedOn)).Append(", your last ").Append(Mathf.Max(1, GameSession.History.Count)).Append(" races</color></size>\n");
+            if (r.engineer != null)
+                sb.Append("<size=26><color=#FFD54D>Next race:</color> ").Append(r.engineer.reason).Append("</size>\n");
+            if (r.challenge != null)
+                sb.Append("<size=26><color=#FFD54D>Next challenge:</color> ").Append(r.challenge.text).Append("</size>\n");
+            string label = r.source == "claude" ? "Powered by Claude" : r.source == "partial" ? "Partly powered by Claude" : r.source == "fallback" ? "Built-in tips (Claude unavailable)" : "Offline tips";
+            sb.Append("<size=22><color=#6b70a0>").Append(label).Append("</color></size>");
+            coachText.text = sb.ToString();
+            UiPop.Play(coachText, 1.05f);
         }
 
         void SetResultButton(string label, UnityEngine.Events.UnityAction act)

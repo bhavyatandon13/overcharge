@@ -1,0 +1,62 @@
+[
+  {
+    "id": "car_spark",
+    "title": "Car: Spark",
+    "tags": ["car", "spark", "balanced"],
+    "text": "Spark is the balanced car: 30 m/s top speed, medium grip, easy to drift. Good for learning the racing line. It loses out to Viper on the straights, so it needs clean corners and mini-turbos to win."
+  },
+  {
+    "id": "car_brick",
+    "title": "Car: Brick",
+    "tags": ["car", "brick", "heavy", "wall_hits"],
+    "text": "Brick is heavy and grippy: the slowest to accelerate but it shoves rivals aside and rarely slides into walls. Avoid stopping: getting back up to speed after a wall hit costs Brick more time than the other cars."
+  },
+  {
+    "id": "car_viper",
+    "title": "Car: Viper",
+    "tags": ["car", "viper", "fast", "slippery", "drift", "wall_hits"],
+    "text": "Viper is the fastest car but slippery: low grip means it slides wide if you turn in late. Brake earlier than with Spark and use drifts on purpose; its mini-turbos are the strongest because it carries more speed."
+  },
+  {
+    "id": "tip_drift",
+    "title": "Drift mini-turbos",
+    "tags": ["drift", "mini_turbo", "few_drifts", "boost"],
+    "text": "Hold drift while steering at speed. Blue sparks after about 0.8 s give a small boost on release; orange sparks after 1.7 s give a big one. Long corners (2 and 6 on Neon City) are where orange mini-turbos are easy. Each drift boost scores 25 points and fills Supercharge."
+  },
+  {
+    "id": "tip_walls",
+    "title": "Wall hits",
+    "tags": ["wall_hits", "line", "braking"],
+    "text": "Every wall hit cuts your speed by about a quarter, and scraping along a wall keeps slowing you. Turn in earlier and brake a moment before the corner instead of inside it. A clean, slightly slower entry is almost always faster overall."
+  },
+  {
+    "id": "tip_items_unused",
+    "title": "Use your items",
+    "tags": ["items_unused", "items", "boost", "emp", "oil", "shield"],
+    "text": "You can only carry one item, so holding it means you miss the next box. Use Boost on a straight, EMP when a kart is close ahead, Oil when someone is right behind you, and Shield when you are leading and hold nothing else."
+  },
+  {
+    "id": "tip_items_hit",
+    "title": "Hitting rivals with items",
+    "tags": ["item_hits", "emp", "oil", "items"],
+    "text": "EMP locks on to the nearest kart ahead within 70 m: fire it on a straight when a rival is visible in front. Oil works best just before a corner, where the kart behind follows your line. Each hit scores 100 points and fills Supercharge."
+  },
+  {
+    "id": "tip_overdrive",
+    "title": "Supercharge and Overdrive",
+    "tags": ["overdrive", "supercharge", "boost"],
+    "text": "Supercharge fills from drift boosts, overtakes, boost pads and item hits. When full, Overdrive gives 4 seconds of top speed and you cannot be hit. Fire it at the start of a straight, never just before a corner."
+  },
+  {
+    "id": "tip_overtake",
+    "title": "Overtaking",
+    "tags": ["overtake", "position", "line"],
+    "text": "Overtake on the main straight or on the exit of the long sweepers, where a mini-turbo carries you past. Each new pass scores 50 points (once per rival per lap). Aggressive rivals like Blitz and Pixel move across to block, so commit to one side early."
+  },
+  {
+    "id": "tip_start",
+    "title": "Race start and first lap",
+    "tags": ["start", "position", "first_race"],
+    "text": "You start fifth on the grid. Go full gas at GO, take the first boost pad and the first item box row, and avoid the pile-up at Corner 1 by staying on the inside line."
+  }
+]
