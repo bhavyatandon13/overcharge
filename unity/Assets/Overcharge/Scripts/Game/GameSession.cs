@@ -11,7 +11,7 @@ namespace Overcharge
     {
         public static int PositionPoints(int position) => position == 1 ? 1000 : position == 2 ? 700 : position == 3 ? 500 : 0;
 
-        public static List<ScoreLine> Compute(int position, int overtakes, int itemHits, int driftBoosts, bool challengeDone, float raceTime, float parTime)
+        public static List<ScoreLine> Compute(int position, int overtakes, int itemHits, int driftBoosts, bool challengeDone, float raceTime, float parTime, int coins = 0)
         {
             var lines = new List<ScoreLine>();
             int pp = PositionPoints(position);
@@ -19,6 +19,7 @@ namespace Overcharge
             if (overtakes > 0) lines.Add(new ScoreLine("Overtakes x" + overtakes, overtakes * 50));
             if (itemHits > 0) lines.Add(new ScoreLine("Power-up hits x" + itemHits, itemHits * 100));
             if (driftBoosts > 0) lines.Add(new ScoreLine("Drift boosts x" + driftBoosts, driftBoosts * 25));
+            if (coins > 0) lines.Add(new ScoreLine("Coins x" + coins, coins * 10));
             if (challengeDone) lines.Add(new ScoreLine("AI challenge", 300));
             int timeBonus = Mathf.Max(0, Mathf.RoundToInt((parTime - raceTime) * 10f));
             if (timeBonus > 0) lines.Add(new ScoreLine("Time bonus", timeBonus));
@@ -133,10 +134,10 @@ namespace Overcharge
         }
 
         /// <summary>Apply a finished race to the run: bank points or lose a life, give coins, save the best.</summary>
-        public static RaceResult Finish(int position, float raceTime, float bestLap, int overtakes, int itemHits, int driftBoosts, bool challengeDone, float parTime)
+        public static RaceResult Finish(int position, float raceTime, float bestLap, int overtakes, int itemHits, int driftBoosts, bool challengeDone, float parTime, int trackCoins = 0)
         {
             var r = new RaceResult { position = position, time = raceTime };
-            r.lines = ScoreCalculator.Compute(position, overtakes, itemHits, driftBoosts, challengeDone, raceTime, parTime);
+            r.lines = ScoreCalculator.Compute(position, overtakes, itemHits, driftBoosts, challengeDone, raceTime, parTime, trackCoins);
             r.total = ScoreCalculator.Total(r.lines);
 
             if (ScoreCalculator.IsWin(position))
@@ -144,6 +145,7 @@ namespace Overcharge
                 Score += r.total;
                 r.outcome = Outcome.Win;
                 r.coinsEarned = Mathf.Max(20, r.total / 10);   // a podium is worth roughly 60-200 coins
+                r.coinsEarned += trackCoins; // coins picked up on the track go straight to the garage
                 Coins += r.coinsEarned;
                 if (bestLap > 0f && bestLap < 9999f && (BestLap <= 0f || bestLap < BestLap)) BestLap = bestLap;
             }
@@ -151,7 +153,7 @@ namespace Overcharge
             {
                 Lives--;
                 r.outcome = Lives <= 0 ? Outcome.GameOver : Outcome.LostLife;
-                r.coinsEarned = 10; Coins += 10;
+                r.coinsEarned = 10 + trackCoins; Coins += r.coinsEarned;
             }
 
             if (Score > BestScore) { BestScore = Score; r.newBest = true; }

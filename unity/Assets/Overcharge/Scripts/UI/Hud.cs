@@ -32,7 +32,8 @@ namespace Overcharge
 
         RaceManager race; KartRacer player; KartItems items; Camera cam; Challenge challenge;
         RectTransform safe;
-        Text positionText, lapText, timeText, speedText, centerText, toastText, bestLapText, scoreText, livesText, challengeText, itemText, chargeText;
+        Text positionText, lapText, timeText, speedText, centerText, toastText, bestLapText, scoreText, livesText, challengeText, itemText, chargeText, coinsText, gapText;
+        KartCoins coins; float nextPressureToast;
         RectTransform chargeFill; Image chargeFillImg;
         GameObject welcome, howTo, pausePanel, resultPanel, rotateOverlay, itemPanel;
         GameObject[] touchButtons;
@@ -57,6 +58,19 @@ namespace Overcharge
             items.OnPickup += _ => hud.rouletteUntil = Time.unscaledTime + 0.75f;
             player.kart.OnDriftBoost += t => { hud.Toast(t == 2 ? "SUPER DRIFT BOOST!  +25" : "Drift boost!  +25"); items.AddCharge(t == 2 ? 0.28f : 0.16f); Sfx.Play("boost", 0.6f); };
             player.kart.OnImpact += v => { ChaseCamera.Shake(Mathf.Clamp(v / 40f, 0.1f, 0.45f)); Sfx.Play("hit", 0.7f); };
+
+            // Coins: pop the counter on pickup, warn when you drop some.
+            hud.coins = player.GetComponent<KartCoins>();
+            if (hud.coins != null)
+                hud.coins.OnChanged += d =>
+                {
+                    UiPop.Play(hud.coinsText, d > 0 ? 1.25f : 1.4f);
+                    if (d < 0) hud.Toast("Dropped " + (-d) + " coin" + (d < -1 ? "s" : "") + "!");
+                    else if (hud.coins.count == KartCoins.Max && d > 0) hud.Toast("MAX COINS!  Top speed +8%");
+                };
+            var slip = player.GetComponent<Slipstream>();
+            if (slip != null) slip.OnSlingshot += () => { hud.Toast("SLIPSTREAM!  Slingshot!"); Sfx.Play("slip", 0.7f); ChaseCamera.Shake(0.15f); };
+            race.OnFinalLapPush += () => hud.Toast("Final lap: the rivals are pushing!");
             return hud;
         }
 
@@ -97,9 +111,9 @@ namespace Overcharge
 
             var TL = new Vector2(0, 1); var TC = new Vector2(0.5f, 1); var TR = new Vector2(1, 1); var C = new Vector2(0.5f, 0.5f);
             // Frosted rounded panels behind the HUD clusters (drawn first so text sits on top).
-            Glass(safe, "PanelTL", TL, new Vector2(22, -12), new Vector2(380, 212));
+            Glass(safe, "PanelTL", TL, new Vector2(22, -12), new Vector2(400, 262));
             Glass(safe, "PanelTC", TC, new Vector2(0, -12), new Vector2(470, 128));
-            Glass(safe, "PanelTR", TR, new Vector2(-22, -12), new Vector2(430, 212));
+            Glass(safe, "PanelTR", TR, new Vector2(-22, -12), new Vector2(430, 262));
             positionText =NewText("Position", safe, 110, TextAnchor.UpperLeft, TL, new Vector2(40, -20), new Vector2(520, 140));
             lapText = NewText("Lap", safe, 52, TextAnchor.UpperLeft, TL, new Vector2(44, -150), new Vector2(520, 70));
             timeText = NewText("Time", safe, 56, TextAnchor.UpperCenter, TC, new Vector2(0, -20), new Vector2(600, 80));
@@ -108,6 +122,9 @@ namespace Overcharge
             speedText = NewText("Speed", safe, 64, TextAnchor.UpperRight, TR, new Vector2(-40, -20), new Vector2(420, 90));
             scoreText = NewText("Score", safe, 44, TextAnchor.UpperRight, TR, new Vector2(-40, -105), new Vector2(520, 60));
             livesText = NewText("Lives", safe, 44, TextAnchor.UpperRight, TR, new Vector2(-40, -158), new Vector2(520, 60));
+            coinsText = NewText("Coins", safe, 44, TextAnchor.UpperRight, TR, new Vector2(-40, -210), new Vector2(520, 60));
+            coinsText.color = UiKit.Gold;
+            gapText = NewText("Gap", safe, 32, TextAnchor.UpperLeft, TL, new Vector2(46, -212), new Vector2(560, 50));
             centerText = NewText("Center", safe, 220, TextAnchor.MiddleCenter, C, new Vector2(0, 90), new Vector2(900, 360));
             toastText = NewText("Toast", safe, 54, TextAnchor.MiddleCenter, C, new Vector2(0, -170), new Vector2(1200, 90));
             speedText.color = new Color(0.4f, 1f, 1f);
@@ -152,7 +169,7 @@ namespace Overcharge
             touchButtons = new[] { left, right, brake, drift, item, over };
 
             // Pause button.
-            AddButton("Pause", safe, "II", TR, new Vector2(-30, -240), new Vector2(110, 90), () => TogglePause(), 54);
+            AddButton("Pause", safe, "II", TR, new Vector2(-30, -290), new Vector2(110, 90), () => TogglePause(), 54);
 
             // Rival name tags.
             foreach (var r in race.racers)
@@ -190,6 +207,8 @@ namespace Overcharge
                 "<color=#4DFFFF><b>DRIFT</b></color>  Hold drift in a corner. Blue sparks, then orange: release for a mini-turbo.\n" +
                 "<color=#4DFFFF><b>ITEM BOXES</b></color>  Drive through the glowing cubes: Boost, Oil (spins the kart behind), EMP (stalls the kart ahead), Shield.\n" +
                 "<color=#4DFFFF><b>SUPERCHARGE</b></color>  Drifting, overtaking, boost pads and hits fill the bar. Full bar = Overdrive: 4 s of top speed, nothing can hit you.\n" +
+                "<color=#4DFFFF><b>COINS</b></color>  Each coin you carry adds top speed (max 10). Getting hit or crashing drops coins. The risky ones hug the inside of corners.\n" +
+                "<color=#4DFFFF><b>SLIPSTREAM</b></color>  Tuck in right behind a kart to build a tow, then slingshot past. Rivals can do it to you too.\n" +
                 "<color=#4DFFFF><b>SCORE</b></color>  Podium 1000/700/500, overtakes 50, power-up hits 100, drift boosts 25, challenge 300, time bonus.\n\n" +
                 "<color=#FFD54D><b>KEYBOARD</b></color>  W/S gas and brake   A/D steer   SPACE drift   E item   Q Overdrive   R respawn   ESC pause\n" +
                 "<color=#FFD54D><b>PHONE</b></color>  Gas is automatic. Hold < > to steer, DRIFT, BRAKE, ITEM and OVERDRIVE buttons. Landscape only.";
@@ -405,6 +424,8 @@ namespace Overcharge
             speedText.text = Mathf.RoundToInt(Mathf.Abs(player.kart.Speed) * 3.6f) + " <size=34>km/h</size>";
             scoreText.text = "SCORE " + GameSession.Score;
             livesText.text = "LIVES " + new string('*', Mathf.Max(0, GameSession.Lives));
+            if (coins != null) coinsText.text = "COINS " + coins.count + "<size=30> / " + KartCoins.Max + "</size>";
+            UpdateGapsAndPressure();
 
             // Challenge.
             if (challenge != null)
@@ -456,6 +477,29 @@ namespace Overcharge
             }
         }
 
+        /// <summary>
+        /// Live gaps to the karts just ahead and behind (in seconds at your current speed), plus warnings when a rival
+        /// is closing on you or you are close enough to attack. Keeps every lap feeling like a fight.
+        /// </summary>
+        void UpdateGapsAndPressure()
+        {
+            if (race.state != RaceState.Racing) { gapText.text = ""; return; }
+            int i = race.racers.IndexOf(player);
+            float speed = Mathf.Max(12f, player.kart.Speed);
+            KartRacer ahead = i > 0 ? race.racers[i - 1] : null, behind = i < race.racers.Count - 1 ? race.racers[i + 1] : null;
+            string a = ahead != null && !ahead.finished ? $"<color=#FF8080>{(ahead.progress - player.progress) / speed:0.0}s</color> to {ahead.racerName}" : "<color=#7CFF9A>LEADING</color>";
+            string b = behind != null ? $"   <color=#9aa0d8>{behind.racerName} +{(player.progress - behind.progress) / speed:0.0}s</color>" : "";
+            gapText.text = a + b;
+
+            if (Time.unscaledTime < nextPressureToast) return;
+            float behindGap = behind != null ? player.progress - behind.progress : 999f;
+            float aheadGap = ahead != null ? ahead.progress - player.progress : 999f;
+            if (behindGap < 9f && behind.kart.Speed > player.kart.Speed + 1f)
+            { Toast(behind.racerName + " is right behind you!"); nextPressureToast = Time.unscaledTime + 7f; }
+            else if (aheadGap < 12f && aheadGap > 3f)
+            { Toast("Catch " + ahead.racerName + "! Tuck in to slipstream"); nextPressureToast = Time.unscaledTime + 9f; }
+        }
+
         void OnCountdown(int n)
         {
             centerText.text = n > 0 ? n.ToString() : "GO!";
@@ -472,7 +516,7 @@ namespace Overcharge
             finishedShown = true;
             challenge?.Check(player, items, pos);
             bool challengeDone = challenge != null && challenge.done;
-            var res = GameSession.Finish(pos, player.finishTime, player.bestLap, player.overtakes, items.itemHits, player.kart.DriftBoosts, challengeDone, race.parTime);
+            var res = GameSession.Finish(pos, player.finishTime, player.bestLap, player.overtakes, items.itemHits, player.kart.DriftBoosts, challengeDone, race.parTime, coins != null ? coins.collected : 0);
 
             Sfx.Play(res.outcome == GameSession.Outcome.Win ? "win" : "lose");
             resultPanel.SetActive(true);

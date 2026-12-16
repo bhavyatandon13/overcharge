@@ -83,6 +83,7 @@ namespace Overcharge.EditorTools
             boot.shadowMat    = Particle("BlobShadow", false, TextureGen.Load("Glow"));
             boot.smokeMat     = Particle("TyreSmoke", false, TextureGen.Load("Smoke"));
             boot.skidMat      = Particle("SkidMark", false, TextureGen.Load("Skid"));
+            boot.coinMat      = Mat("Coin",         new Color(1f, 0.78f, 0.15f), 0.9f, 1f, new Color(2.2f, 1.5f, 0.2f));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

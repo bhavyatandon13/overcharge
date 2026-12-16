@@ -13,7 +13,7 @@ namespace Overcharge
         [Header("Materials (assigned by SceneBuilder)")]
         public Material kartBase, road, wall, neonLeft, neonRight, ground, building, buildingNeon, centreLine;
         public Material itemBoxMat, boostPadMat, shieldMat, oilMat, glowMat, particleMat;
-        public Material kerbMat, poleMat, lampMat, lightPoolMat, signGreenMat, shadowMat, smokeMat, skidMat;
+        public Material kerbMat, poleMat, lampMat, lightPoolMat, signGreenMat, shadowMat, smokeMat, skidMat, coinMat;
 
         [Header("Race")]
         public int laps = NeonCityData.Laps;
@@ -38,7 +38,7 @@ namespace Overcharge
 
             GameAssets.kartBase = kartBase; GameAssets.glow = glowMat; GameAssets.shield = shieldMat; GameAssets.oil = oilMat;
             GameAssets.boostPad = boostPadMat; GameAssets.itemBox = itemBoxMat; GameAssets.particle = particleMat;
-            GameAssets.lightPool = lightPoolMat; GameAssets.shadowMat = shadowMat; GameAssets.smoke = smokeMat; GameAssets.skid = skidMat;
+            GameAssets.lightPool = lightPoolMat; GameAssets.shadowMat = shadowMat; GameAssets.smoke = smokeMat; GameAssets.skid = skidMat; GameAssets.coin = coinMat;
 
             // Quality tiers: phones keep the light "Mobile" settings (lower render scale, no soft shadows),
             // laptops/desktops switch to "PC" (full resolution, soft shadows).
@@ -71,6 +71,7 @@ namespace Overcharge
                 kerb = kerbMat, pole = poleMat, lamp = lampMat, lightPool = lightPoolMat, signGreen = signGreenMat,
             }, slippery);
             TrackProps.Place(path);
+            CoinPlacer.Place(path);
 
             // One reflection capture of the whole city so the wet road and the karts' paint reflect the neon.
             Vector3 centre = Vector3.zero; foreach (var p in path.pos) centre += p; centre /= path.Count;
@@ -120,6 +121,8 @@ namespace Overcharge
                 var items = kartGo.AddComponent<KartItems>();
                 items.kart = kart; items.racer = racer;
                 KartFx.Attach(kart, items);
+                kartGo.AddComponent<KartCoins>().Init(kart);          // collect coins for a little extra top speed
+                kartGo.AddComponent<Slipstream>().kart = kart;        // draft behind karts, slingshot past
 
                 var ai = kartGo.AddComponent<AIDriver>();
                 ai.kart = kart; ai.racer = racer; ai.items = items; ai.path = path; ai.race = Race;

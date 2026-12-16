@@ -9,7 +9,7 @@ namespace Overcharge
     public static class GameAssets
     {
         public static Material kartBase, glow, shield, oil, boostPad, itemBox, particle;
-        public static Material lightPool, shadowMat, smoke, skid;
+        public static Material lightPool, shadowMat, smoke, skid, coin;
     }
 
     public static class ItemRoll

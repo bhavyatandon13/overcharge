@@ -34,6 +34,7 @@ namespace Overcharge
         public bool controlsLocked = true;
         public bool IsPlayer;
         public bool overdrive;             // set by KartItems during Overdrive
+        public float coinBonus = 1f;       // top-speed bonus from carried coins (KartCoins)
 
         public const float Radius = 0.6f;
         public const float Tier1Time = 0.8f, Tier2Time = 1.7f; // drift seconds for mini-turbo tiers
@@ -96,7 +97,7 @@ namespace Overcharge
             Speed = vF;
 
             bool boosting = BoostTimer > 0f;
-            float cap = maxSpeed * speedMultiplier * (overdrive ? 1.6f : boosting ? 1.45f : 1f);
+            float cap = maxSpeed * speedMultiplier * coinBonus * (overdrive ? 1.6f : boosting ? 1.45f : 1f);
             var inp = (controlsLocked || StallTimer > 0f) ? default : input;
             if (StallTimer > 0f) StallTimer -= dt;
             else spinning = false;

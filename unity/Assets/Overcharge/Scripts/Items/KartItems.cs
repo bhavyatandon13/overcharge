@@ -108,6 +108,7 @@ namespace Overcharge
                 return;
             }
             kart.Stall(kind == HitKind.Spin ? 1.4f : 2.5f, kind == HitKind.Spin);
+            var coins = kart.GetComponent<KartCoins>(); if (coins != null) coins.Drop(3); // hits cost coins
             if (kart.IsPlayer) { ChaseCamera.Shake(0.5f); Sfx.Play("hit"); Say(kind == HitKind.Spin ? "Spun out on oil!" : "EMP hit!", kart); }
             if (attacker != null && attacker != this)
             {

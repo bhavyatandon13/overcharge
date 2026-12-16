@@ -44,6 +44,8 @@ namespace Overcharge
             clips["emp"] = Whoosh(0.5f, 2400f, 120f);
             clips["hit"] = Thud(0.3f);
             clips["win"] = Arp(new[] { 523f, 659f, 784f, 1047f, 1319f }, 0.12f);
+            clips["coin"] = Arp(new[] { 1319f, 1976f }, 0.06f);
+            clips["slip"] = Whoosh(0.5f, 500f, 2600f);
             clips["lose"] = Arp(new[] { 392f, 330f, 262f }, 0.18f);
 
             engine = gameObject.AddComponent<AudioSource>();

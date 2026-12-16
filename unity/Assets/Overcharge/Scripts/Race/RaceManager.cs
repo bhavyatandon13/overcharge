@@ -31,6 +31,10 @@ namespace Overcharge
         public event Action<int> OnPlayerFinished;  // final position
         public event Action<KartRacer, KartRacer> OnOvertake; // (passer, passed)
 
+        /// <summary>True once the race leader starts the final lap: rivals push harder (see AIDriver).</summary>
+        public bool FinalLapPush { get; private set; }
+        public event Action OnFinalLapPush;
+
         int lastTick = 4;
         float playerStuck; bool playerMoved;
         readonly HashSet<long> scoredOvertakes = new HashSet<long>();
@@ -93,6 +97,12 @@ namespace Overcharge
                 if (r.kart.Position.y < -5f) r.Respawn(); // fell off the world
             }
             SortPositions();
+
+            if (!FinalLapPush && racers.Count > 0 && racers[0].crossings >= totalLaps)
+            {
+                FinalLapPush = true;
+                OnFinalLapPush?.Invoke();
+            }
 
             // Overtakes count for the player only, once per rival per lap, so swapping places can't be farmed.
             if (player != null && state == RaceState.Racing)

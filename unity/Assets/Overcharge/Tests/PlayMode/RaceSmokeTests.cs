@@ -33,7 +33,7 @@ namespace Overcharge.Tests
             {
                 if (r.isPlayer) continue;
                 var it = r.GetComponent<KartItems>();
-                Debug.Log($"[SmokeTest] {r.racerName}: crossings={r.crossings} bestLap={r.bestLap:0.0}s wallHits={r.kart.WallHits} lapWallHits=[{string.Join(",", r.lapWallHits)}] itemHitsMade={it.itemHits} driftBoosts={r.kart.DriftBoosts}");
+                Debug.Log($"[SmokeTest] {r.racerName}: crossings={r.crossings} bestLap={r.bestLap:0.0}s wallHits={r.kart.WallHits} lapWallHits=[{string.Join(",", r.lapWallHits)}] itemHitsMade={it.itemHits} driftBoosts={r.kart.DriftBoosts} coins={r.GetComponent<KartCoins>().collected}");
                 Assert.GreaterOrEqual(r.crossings, 2, r.racerName + " should have completed at least one lap");
             }
         }

@@ -30,6 +30,18 @@ namespace Overcharge.Tests
         }
 
         [Test]
+        public void Coins_AddSpeed_CapAtTen_AndAreLostOnHits()
+        {
+            Assert.AreEqual(1f, KartCoins.SpeedBonus(0), 1e-5);
+            Assert.AreEqual(1.08f, KartCoins.SpeedBonus(10), 1e-5);
+            Assert.AreEqual(1.08f, KartCoins.SpeedBonus(25), 1e-5, "bonus stops at 10 coins");
+            Assert.AreEqual(4, KartCoins.AfterHit(7, 3));
+            Assert.AreEqual(0, KartCoins.AfterHit(2, 3), "never below zero");
+            var lines = ScoreCalculator.Compute(2, 0, 0, 0, false, 200f, 125f, 7);
+            Assert.AreEqual(700 + 70, ScoreCalculator.Total(lines), "10 points per coin");
+        }
+
+        [Test]
         public void OnlyTopThreeWin()
         {
             Assert.IsTrue(ScoreCalculator.IsWin(3));

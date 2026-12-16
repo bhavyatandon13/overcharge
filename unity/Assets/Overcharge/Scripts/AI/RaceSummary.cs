@@ -8,7 +8,7 @@ namespace Overcharge
     // can write and read them (field names match the JSON keys the server uses).
 
     [Serializable] public class CornerResult { public string id; public float timeLost, playerTime, bestRivalTime; }
-    [Serializable] public class DifficultySettings { public float rivalSpeed = 0.88f, aggression = 0.4f; public string itemOdds = "normal"; public float reactionDelay = 0.2f; }
+    [Serializable] public class DifficultySettings { public float rivalSpeed = 0.95f, aggression = 0.5f; public string itemOdds = "normal"; public float reactionDelay = 0.15f; } // first-race defaults: a close pack
     [Serializable] public class PastRace { public string track = "neon_city"; public int finishPosition; public float totalTime, bestLap; public int wallHits, driftBoosts, itemHits, overtakes; }
     [Serializable] public class PastRaceList { public List<PastRace> races = new List<PastRace>(); }
 

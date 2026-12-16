@@ -36,6 +36,7 @@ namespace Overcharge
         public bool isFinishedAutopilot; // the player's kart drives itself after the finish line
 
         float steerSmoothed, stuckTimer, noiseSeed, itemTimer;
+        float driftHold, driftCooldown, driftDir;
 
         void Start() { noiseSeed = Random.value * 100f; }
 
@@ -45,7 +46,9 @@ namespace Overcharge
             if (kart.controlsLocked && !isFinishedAutopilot) return;
 
             float speed = Mathf.Max(0f, kart.Speed);
-            kart.speedMultiplier = difficulty.speedMultiplier * RubberBand();
+            // Final lap: the whole field pushes harder.
+            float push = race != null && race.FinalLapPush && !isFinishedAutopilot ? 1.03f : 1f;
+            kart.speedMultiplier = difficulty.speedMultiplier * RubberBand() * push;
             float spacing = path.totalLength / path.Count;
 
             // Look further ahead the faster we go.
@@ -96,12 +99,30 @@ namespace Overcharge
             float throttle = speed < cornerSpeed ? 1f : 0f;
             float brake = speed > cornerSpeed + 4f ? 0.6f : 0f;
 
+            // Drifting: everyone drifts in the big corners for mini-turbos. Once a drift starts the driver commits to it
+            // (keeps drift held and keeps turning) long enough to charge a boost: blue for most, orange for aggressive.
+            float steerOut = steerSmoothed;
+            if (driftCooldown > 0f) driftCooldown -= Time.deltaTime;
+            bool wantDrift = turn > (personality == Personality.Aggressive ? 16f : 22f) && speed > 15f && Mathf.Abs(steerSmoothed) > 0.3f;
+            if (driftHold <= 0f && driftCooldown <= 0f && wantDrift)
+            {
+                driftHold = personality == Personality.Aggressive ? KartController.Tier2Time + 0.15f : KartController.Tier1Time + 0.25f;
+                driftDir = Mathf.Sign(steerSmoothed);
+            }
+            bool drifting = driftHold > 0f;
+            if (drifting)
+            {
+                driftHold -= Time.deltaTime;
+                if (Mathf.Abs(steerOut) < 0.3f || Mathf.Sign(steerOut) != driftDir) steerOut = driftDir * 0.3f;
+                if (driftHold <= 0f) driftCooldown = 1.5f;
+            }
+
             kart.input = new KartInputState
             {
                 throttle = throttle,
                 brake = brake,
-                steer = steerSmoothed,
-                drift = turn > 40f && speed > 16f && Mathf.Abs(steerSmoothed) > 0.5f && personality == Personality.Aggressive,
+                steer = steerOut,
+                drift = drifting,
             };
 
             UseItems(turn, speed);
@@ -118,7 +139,8 @@ namespace Overcharge
         {
             if (race == null || race.player == null || isFinishedAutopilot) return 1f;
             float gap = racer.progress - race.player.progress; // metres ahead (+) or behind (-) the player
-            return Mathf.Clamp(1f - gap * 0.0012f, 0.92f, 1.07f);
+            // Stronger catch-up than before so the pack stays in sight and keeps attacking.
+            return Mathf.Clamp(1f - gap * 0.0018f, 0.90f, 1.12f);
         }
 
         void UseItems(float turn, float speed)
