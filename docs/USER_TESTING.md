@@ -4,7 +4,7 @@
 - Play: https://overdrive-racer.vercel.app
 - Feedback form (also opens from the GIVE FEEDBACK buttons in the game): https://overdrive-racer.vercel.app/feedback
 - Admin page with all play sessions and feedback (password = ADMIN_PASSWORD on Vercel): https://overdrive-racer.vercel.app/admin.html
-- Code: https://github.com/bhavyatandon13/overcharge
+- Code: https://github.com/bhavyatandon13/overdrive
 
 ## Message to send testers (copy and paste)
 > Hi! I made a 3D kart racing game with AI rivals for a hackathon and need 5 minutes of your help.

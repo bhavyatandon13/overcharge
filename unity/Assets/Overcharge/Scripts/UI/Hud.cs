@@ -190,7 +190,7 @@ namespace Overcharge
             // Welcome screen.
             welcome = NewPanel("Welcome", canvasGo.transform, new Color(0.02f, 0.02f, 0.08f, 0.82f));
             var title = NewText("Title", welcome.transform, 150, TextAnchor.MiddleCenter, C, new Vector2(0, 300), new Vector2(1500, 200));
-            title.text = "TURBO"; title.color = new Color(0.3f, 1f, 1f);
+            title.text = "OVERDRIVE"; title.color = new Color(0.3f, 1f, 1f);
             var glowOutline = title.gameObject.AddComponent<Outline>(); glowOutline.effectColor = new Color(1f, 0.2f, 0.8f, 0.55f); glowOutline.effectDistance = new Vector2(6, -6);
             title.gameObject.AddComponent<UiPulse>();
             var sub = NewText("Sub", welcome.transform, 52, TextAnchor.MiddleCenter, C, new Vector2(0, 190), new Vector2(1500, 80));
