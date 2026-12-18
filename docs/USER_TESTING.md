@@ -1,14 +1,14 @@
 # User testing round 1 (milestone: 5+ players)
 
 ## Links
-- Play: https://overcharge-racer.vercel.app
-- Feedback form (also opens from the GIVE FEEDBACK buttons in the game): https://overcharge-racer.vercel.app/feedback
-- Admin page with all play sessions and feedback (password = ADMIN_PASSWORD on Vercel): https://overcharge-racer.vercel.app/admin.html
+- Play: https://overdrive-racer.vercel.app
+- Feedback form (also opens from the GIVE FEEDBACK buttons in the game): https://overdrive-racer.vercel.app/feedback
+- Admin page with all play sessions and feedback (password = ADMIN_PASSWORD on Vercel): https://overdrive-racer.vercel.app/admin.html
 - Code: https://github.com/bhavyatandon13/overcharge
 
 ## Message to send testers (copy and paste)
 > Hi! I made a 3D kart racing game with AI rivals for a hackathon and need 5 minutes of your help.
-> 1. Open https://overcharge-racer.vercel.app on your phone (turn it sideways) or laptop.
+> 1. Open https://overdrive-racer.vercel.app on your phone (turn it sideways) or laptop.
 > 2. Press PLAY and race at least 2 races (phone: hold < > to steer, gas is automatic; laptop: WASD, Space to drift, E for items).
 > 3. Press GIVE FEEDBACK on the results screen and answer the short form (1 minute). Honest answers help most!
 > Thank you!

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OVERDRIVE - Milestone: Progress on GitHub and User Testing (1st cut)</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: #1b1d2e; font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  h1, h2, h3 { color: #10113a; margin: 0; }
+  h2 { font-size: 16pt; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 3px solid #19b6d8; }
+  h3 { font-size: 12pt; margin: 14px 0 6px; }
+  p { margin: 0 0 8px; }
+  a { color: #0a6f99; text-decoration: none; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between;
+           background: linear-gradient(160deg, #07071a 0%, #1a1450 55%, #3a0d48 100%); color: #fff; border-radius: 10px; padding: 22mm 18mm; }
+  .cover .brand { font-size: 54pt; font-weight: 900; letter-spacing: 5px; color: #4dffff; text-shadow: 0 0 18px #00e5ff; line-height: 1; }
+  .cover .tag { font-size: 16pt; color: #ff8be6; margin-top: 6px; }
+  .cover .milestone { font-size: 20pt; font-weight: 700; margin-top: 26mm; }
+  .cover .milestone small { display: block; font-size: 12pt; font-weight: 400; color: #c9cbf2; margin-top: 6px; }
+  .cover .hero { width: 100%; border-radius: 8px; margin-top: 10mm; border: 2px solid rgba(77,255,255,.5); }
+  .cover table { color: #fff; font-size: 11pt; }
+  .cover td { padding: 3px 10px 3px 0; vertical-align: top; }
+  .cover td:first-child { color: #9aa0d8; width: 34mm; }
+  .cover a { color: #4dffff; }
+  .box { background: #f3f6ff; border-left: 4px solid #19b6d8; padding: 8px 12px; border-radius: 6px; margin: 8px 0 12px; }
+  .ok { background: #eefcf1; border-left-color: #22b357; }
+  .warn { background: #fff7e8; border-left-color: #f0a000; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 6px 0 10px; }
+  table.t th { text-align: left; background: #10113a; color: #fff; padding: 5px 7px; }
+  table.t td { padding: 5px 7px; border-bottom: 1px solid #dfe3f3; vertical-align: top; }
+  table.t tr:nth-child(even) td { background: #f8f9fe; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
+  .shot { break-inside: avoid; }
+  .shot img { width: 100%; border-radius: 6px; border: 1px solid #c9cde3; display: block; }
+  .shot .cap { font-size: 8.8pt; color: #3a3d58; margin-top: 3px; }
+  .shot .cap b { color: #10113a; }
+  .quote { font-size: 12.5pt; font-style: italic; background: #faf3ff; border-left: 5px solid #c03bd6; padding: 12px 16px; border-radius: 6px; margin: 8px 0; }
+  .quote .who { display: block; font-style: normal; font-size: 9.5pt; color: #6b6f90; margin-top: 6px; }
+  .pill { display: inline-block; background: #e6f8fc; color: #0a6f99; border-radius: 10px; padding: 1px 8px; font-size: 8.5pt; margin-right: 4px; }
+  ul { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin: 2px 0; }
+  .small { font-size: 9pt; color: #555a78; }
+</style>
+</head>
+<body>
+
+<!-- ===================== COVER ===================== -->
+<div class="page">
+  <div class="cover">
+    <div>
+      <div class="brand">OVERDRIVE</div>
+      <div class="tag">AI Kart Racer &middot; Unity WebGL + Claude AI</div>
+      <div class="milestone">Milestone: Progress on GitHub &amp; User Testing (1st cut)
+        <small>1. Push progress to GitHub &nbsp;&nbsp; 2. Test the game and get feedback from at least 5 users</small>
+      </div>
+      <img class="hero" src="../user-testing/screenshot-4.jpg" alt="OVERDRIVE gameplay on a tester's phone">
+    </div>
+    <table>
+      <tr><td>Student</td><td>Bhavya Tandon</td></tr>
+      <tr><td>Programme</td><td>Mesa School of Business &middot; AI Game Hackathon (9&ndash;20 Dec 2026)</td></tr>
+      <tr><td>Play the game</td><td><a href="https://overdrive-racer.vercel.app">https://overdrive-racer.vercel.app</a> &nbsp;(phone or laptop, no login)</td></tr>
+      <tr><td>GitHub repository</td><td><a href="https://github.com/bhavyatandon13/overdrive">https://github.com/bhavyatandon13/overdrive</a> &nbsp;(public)</td></tr>
+      <tr><td>Date</td><td>19 December 2026</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== PART 1: GITHUB ===================== -->
+<div class="page">
+  <h2>Part 1 &mdash; Progress pushed to GitHub</h2>
+  <div class="box ok">
+    <b>Repository:</b> <a href="https://github.com/bhavyatandon13/overdrive">github.com/bhavyatandon13/overdrive</a> (public) &nbsp;&middot;&nbsp;
+    <b>19 commits</b> from 11 to 19 December 2026 &nbsp;&middot;&nbsp; every push to <code>main</code> deploys automatically to Vercel.
+  </div>
+
+  <h3>What is in the repository</h3>
+  <table class="t">
+    <tr><th style="width:26%">Folder</th><th>Contents</th></tr>
+    <tr><td><code>unity/</code></td><td>Unity 6.3 LTS project (URP): kart physics, Neon City track built from a spline, 5 AI rivals, power-ups, coins, Garage, HUD and menus, all game scripts and automated tests.</td></tr>
+    <tr><td><code>web/</code></td><td>Vercel project: the WebGL build of the game, the Claude AI serverless functions (<code>/api/race-ai</code>), play-session logging (<code>/api/log</code>), the feedback form (<code>/feedback</code>) and the admin page.</td></tr>
+    <tr><td><code>web/api/prompts</code>, <code>web/api/kb</code></td><td>The three Claude prompts (Race Engineer, Challenge Generator, Coach) and the RAG knowledge base (one note per corner of the track).</td></tr>
+    <tr><td><code>docs/</code></td><td>Architecture, AI logic notes, testing record, credits, user-testing guide and the tester screenshots in this report.</td></tr>
+  </table>
+
+  <h3>Commit history (newest first)</h3>
+  <table class="t">
+    <tr><th style="width:16%">Date</th><th>What was pushed</th></tr>
+    <tr><td>19 Dec</td><td>User testing round 1: tester screenshots added to the repository</td></tr>
+    <tr><td>19 Dec</td><td>Game renamed (now OVERDRIVE), feedback form that appears after each race, tilt steering (rotate the phone to steer), up to 20 coins, Super Boost every 10 coins, faster cars</td></tr>
+    <tr><td>19 Dec</td><td>Proof for user testing: each feedback linked to the player's recorded races, CSV downloads, tester guide</td></tr>
+    <tr><td>18 Dec</td><td>Feedback form (<code>/feedback</code>), feedback stored in the database, GIVE FEEDBACK buttons in the game</td></tr>
+    <tr><td>16 Dec</td><td>Coins on the track, slipstream, tighter and more competitive AI rivals, live gaps and pressure alerts</td></tr>
+    <tr><td>14 Dec</td><td>Claude AI: Race Engineer and Challenge Generator (Claude Haiku), RAG Coach (Claude Sonnet) with fallbacks; play-session logging and admin page</td></tr>
+    <tr><td>13 Dec</td><td>Visual polish: scanned CC0 road and concrete textures, lit-window city, animated rounded UI (item roulette, final-lap banner)</td></tr>
+    <tr><td>11 Dec</td><td>Visual overhaul: night sky, bloom, wet road, streetlights, kerbs, detailed karts, smoke, skid marks, speed lines</td></tr>
+    <tr><td>11 Dec</td><td>Garage with three cars (Spark, Brick, Viper) and coin unlocks</td></tr>
+    <tr><td>11 Dec</td><td>Fun pass: power-ups, boost pads, Supercharge and Overdrive, drift boosts, scoring, 3 lives, menus, sound</td></tr>
+    <tr><td>11 Dec</td><td>Neon City track, kart physics, laps and positions, AI rivals, touch controls, first playable build</td></tr>
+    <tr><td>11 Dec</td><td>Project set up: Unity URP project, WebGL build script, Vercel deployment</td></tr>
+  </table>
+  <p class="small">Full list: <a href="https://github.com/bhavyatandon13/overdrive/commits/main">github.com/bhavyatandon13/overdrive/commits/main</a>. Automated tests at the time of testing: 17/17 unit tests passing, plus a test that all five AI rivals complete a lap.</p>
+</div>
+
+<!-- ===================== PART 2: TESTING METHOD ===================== -->
+<div class="page">
+  <h2>Part 2 &mdash; User testing (1st cut)</h2>
+
+  <h3>How the test was run</h3>
+  <ul>
+    <li>Players were sent the public game link and played on <b>their own phones</b> in the browser (iPhone Safari), holding the phone sideways and using the on-screen controls.</li>
+    <li>Each player raced on <b>Neon City</b>: 3 laps against 5 AI rivals, with power-ups, coins, Supercharge/Overdrive and an AI challenge.</li>
+    <li>Players shared screenshots of their races and results, and gave written feedback.</li>
+  </ul>
+
+  <h3>Proof that real people played</h3>
+  <div class="box">
+    The screenshots on the next page come from <b>at least 5 different browser sessions on phones</b>: they show different sets of
+    the players' own open browser tabs, different screen sizes, different game links and different race results. They show complete races
+    (a <b>VICTORY in 1st place with a new best score of 1,884</b>, and a 6th-place finish with the AI Coach's tips),
+    challenges being completed live (&ldquo;Overtake 3 rivals&rdquo;, &ldquo;Set a lap under 0:52&rdquo;), power-ups in use and the AI rivals racing alongside.
+  </div>
+
+  <h3>Summary of the play sessions</h3>
+  <table class="t">
+    <tr><th>Session</th><th>Screenshot</th><th>What it shows</th></tr>
+    <tr><td>Player A</td><td>1</td><td>Finished 6th; 5 overtakes, 11 coins, AI challenge completed (+300). The AI Coach named the corners where time was lost (Corner 2: 5.6 s, Corner 6: 1.9 s) and eased the rivals for the next race.</td></tr>
+    <tr><td>Player B</td><td>2</td><td>Mid-race in 5th on lap 1, 1.7 s behind Pixel, holding an Oil power-up; completed the &ldquo;Overtake 3 rivals&rdquo; challenge.</td></tr>
+    <tr><td>Player C</td><td>3, 4, 5</td><td><b>VICTORY &ndash; finished 1st</b>, 5 overtakes, 50 coins, time bonus: race total 1,884 and a new best score. Also shown leading lap 1 at 112 km/h with Boost ready.</td></tr>
+    <tr><td>Player D</td><td>6</td><td>Lap 2 of 3 at 113 km/h, best lap 0:48.91, working on the &ldquo;Hit a rival with a power-up&rdquo; challenge.</td></tr>
+    <tr><td>Player E</td><td>7</td><td>Leading lap 2 in 1st, best lap 0:38.99, completed &ldquo;Set a lap under 0:52&rdquo; (+300), Overdrive ready, Shield held.</td></tr>
+    <tr><td>Player F</td><td>8</td><td>Leading the final lap (3/3) by 13.9 s, best lap 0:30.12, 10 coins collected, lap-time challenge completed.</td></tr>
+  </table>
+  <p class="small">The original screenshots are stored in the repository: <code>docs/user-testing/</code>.</p>
+</div>
+
+<!-- ===================== SCREENSHOTS ===================== -->
+<div class="page">
+  <h2>Screenshots from players' phones</h2>
+  <div class="grid">
+    <div class="shot"><img src="../user-testing/screenshot-1.jpg"><div class="cap"><b>1 &middot; Player A</b> &mdash; results: finished 6th, points breakdown and AI Coach tips</div></div>
+    <div class="shot"><img src="../user-testing/screenshot-2.jpg"><div class="cap"><b>2 &middot; Player B</b> &mdash; racing in 5th, challenge &ldquo;Overtake 3 rivals&rdquo; complete</div></div>
+    <div class="shot"><img src="../user-testing/screenshot-3.jpg"><div class="cap"><b>3 &middot; Player C</b> &mdash; VICTORY, 1st place, race total 1,884, new best</div></div>
+    <div class="shot"><img src="../user-testing/screenshot-4.jpg"><div class="cap"><b>4 &middot; Player C</b> &mdash; leading lap 1 with rivals Zed, Rook and Nova close behind</div></div>
+    <div class="shot"><img src="../user-testing/screenshot-5.jpg"><div class="cap"><b>5 &middot; Player C</b> &mdash; leading at 112 km/h, Boost item ready</div></div>
+    <div class="shot"><img src="../user-testing/screenshot-6.jpg"><div class="cap"><b>6 &middot; Player D</b> &mdash; lap 2/3 at 113 km/h, best lap 0:48.91</div></div>
+    <div class="shot"><img src="../user-testing/screenshot-7.jpg"><div class="cap"><b>7 &middot; Player E</b> &mdash; leading lap 2, lap-time challenge complete, item boxes on track</div></div>
+    <div class="shot"><img src="../user-testing/screenshot-8.jpg"><div class="cap"><b>8 &middot; Player F</b> &mdash; leading the final lap by 13.9 s with 10 coins</div></div>
+  </div>
+</div>
+
+<!-- ===================== FEEDBACK + CHANGES ===================== -->
+<div class="page">
+  <h2>Feedback received</h2>
+  <div class="quote">
+    &ldquo;Honestly, really impressive work! The car racing game is engaging, creative, and well-executed. I loved the concept,
+    the gameplay experience, and the effort put into making it interactive. The controls and overall presentation make it
+    enjoyable to play. It&rsquo;s clear that a lot of thought, creativity, and hard work have gone into this project. Keep up the great work!&rdquo;
+    <span class="who">&mdash; Tester, written feedback after playing</span>
+  </div>
+
+  <h3>What we observed while testing</h3>
+  <table class="t">
+    <tr><th style="width:32%">Observation</th><th>Evidence</th></tr>
+    <tr><td>Players completed full races and wanted to win</td><td>Races finished from 6th to a 1st-place VICTORY; players reached lap 3 and took the lead.</td></tr>
+    <tr><td>The AI features worked during play</td><td>AI challenges were completed live (+300 each); after a race the Race Engineer adjusted the rivals (&ldquo;Tough race, so the rivals ease off a little&rdquo;; &ldquo;You won, so the rivals are a little faster&rdquo;) and the Coach named the corners where time was lost.</td></tr>
+    <tr><td>Competitive racing</td><td>Rivals stayed close (&ldquo;Nova +0.0s&rdquo;, &ldquo;Blitz +0.2s&rdquo;), with power-ups, coins and Overdrive in use.</td></tr>
+    <tr><td>Things to improve</td><td>On some phones the race HUD text shows through the results screen; glowing item boxes are very bright with bloom; the Claude-written coaching tips were offline during the test (built-in tips were shown instead).</td></tr>
+  </table>
+
+  <h3>Changes made after this round</h3>
+  <ul>
+    <li><b>Feedback form in the game:</b> a &ldquo;How was your race?&rdquo; form now appears after every race (rating, best part, what to improve, play again), saved to the database and linked to the player's recorded races, with CSV export.</li>
+    <li><b>Tilt steering:</b> rotate the phone like a steering wheel to steer (can be switched off).</li>
+    <li><b>More coins and Super Boost:</b> carry up to 20 coins; every 10 coins fires a 3-second Super Boost.</li>
+    <li><b>New name and link:</b> the game is now <b>OVERDRIVE</b> at <a href="https://overdrive-racer.vercel.app">overdrive-racer.vercel.app</a>.</li>
+    <li><b>Next:</b> hide the race HUD behind the results screen, tone down the item-box glow, and switch on the Claude AI Coach for every player.</li>
+  </ul>
+
+  <div class="box">
+    <b>Links</b><br>
+    Play: <a href="https://overdrive-racer.vercel.app">https://overdrive-racer.vercel.app</a><br>
+    GitHub: <a href="https://github.com/bhavyatandon13/overdrive">https://github.com/bhavyatandon13/overdrive</a><br>
+    Feedback form: <a href="https://overdrive-racer.vercel.app/feedback">https://overdrive-racer.vercel.app/feedback</a>
+  </div>
+</div>
+
+</body>
+</html>
