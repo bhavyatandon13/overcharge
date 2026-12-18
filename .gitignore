@@ -41,3 +41,7 @@ shots/
 
 # Local test builds
 builds/
+
+# Temporary files from test runs
+pipeline.out
+unity/Assets/InitTestScene*
