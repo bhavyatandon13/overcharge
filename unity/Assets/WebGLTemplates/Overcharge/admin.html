@@ -25,6 +25,9 @@
   <div id="msg"></div>
   <div class="cards" id="cards"></div>
   <table id="t"></table>
+  <h1 style="margin-top:32px">Player feedback</h1>
+  <div class="cards" id="fcards"></div>
+  <table id="ft"></table>
   <script>
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     document.getElementById("f").addEventListener("submit", async (e) => {
@@ -42,6 +45,12 @@
       const cols = ["created_at", "session_id", "device", "car", "result", "position", "duration", "ai_source", "errors"];
       document.getElementById("t").innerHTML = "<tr>" + cols.map((c) => `<th>${c}</th>`).join("") + "</tr>" +
         d.rows.map((row) => "<tr>" + cols.map((c) => `<td>${esc(row[c])}</td>`).join("") + "</tr>").join("");
+      const fs = d.feedbackSummary || { count: 0, averageRating: null };
+      const again = (d.feedback || []).filter((f) => f.would_play_again === true).length;
+      document.getElementById("fcards").innerHTML = card("feedback responses", fs.count) + card("average rating / 5", fs.averageRating ?? "-") + card("would play again", again);
+      const fcols = ["created_at", "name", "device", "rating", "fun", "boring", "bugs", "would_play_again", "best_position"];
+      document.getElementById("ft").innerHTML = "<tr>" + fcols.map((c) => `<th>${c}</th>`).join("") + "</tr>" +
+        (d.feedback || []).map((row) => "<tr>" + fcols.map((c) => `<td>${esc(row[c])}</td>`).join("") + "</tr>").join("");
     });
   </script>
 </body>

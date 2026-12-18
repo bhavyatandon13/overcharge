@@ -195,6 +195,8 @@ namespace Overcharge
             AddButton("How", welcome.transform, "HOW TO PLAY", C, new Vector2(300, -20), new Vector2(520, 130), () => { howTo.SetActive(!howTo.activeSelf); Sfx.Play("click"); }, 50);
 
             AddButton("Garage", welcome.transform, "GARAGE", C, new Vector2(0, -170), new Vector2(520, 110), OpenGarage, 56);
+            var fb = AddButton("Feedback", welcome.transform, "GIVE FEEDBACK", C, new Vector2(0, -300), new Vector2(520, 100), () => { Sfx.Play("click"); WebLinks.OpenFeedback(0); }, 44);
+            fb.GetComponent<Image>().color = new Color(1f, 0.3f, 0.85f, 0.95f);
             BuildGarage(canvasGo.transform);
 
             howTo = NewPanel("HowTo", welcome.transform, new Color(0, 0, 0, 0.88f));
@@ -235,7 +237,9 @@ namespace Overcharge
             coachText.horizontalOverflow = HorizontalWrapMode.Wrap;
             resultPoints.color = new Color(1f, 0.9f, 0.4f);
             resultFooter = NewText("ResultFooter", resultPanel.transform, 42, TextAnchor.MiddleCenter, C, new Vector2(0, -250), new Vector2(1600, 120));
-            resultButton = AddButton("ResultBtn", resultPanel.transform, "RACE AGAIN", C, new Vector2(0, -380), new Vector2(620, 120), () => { }, 56);
+            resultButton = AddButton("ResultBtn", resultPanel.transform, "RACE AGAIN", C, new Vector2(-330, -380), new Vector2(600, 120), () => { }, 56);
+            var rfb = AddButton("ResultFeedback", resultPanel.transform, "GIVE FEEDBACK", C, new Vector2(330, -380), new Vector2(600, 120), () => { Sfx.Play("click"); WebLinks.OpenFeedback(player != null ? player.position : 0); }, 50);
+            rfb.GetComponent<Image>().color = new Color(1f, 0.3f, 0.85f, 0.95f);
             resultPanel.SetActive(false);
 
             // Portrait warning for phones.

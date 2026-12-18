@@ -24,3 +24,20 @@ export async function listSessions(limit = 200) {
   if (!r.ok) throw new Error("store_" + r.status);
   return { configured: true, rows: await r.json() };
 }
+
+export async function saveFeedback(row) {
+  if (!storeConfigured()) {
+    console.log("[feedback]", JSON.stringify(row));
+    return { stored: false };
+  }
+  const r = await fetch(`${url()}/rest/v1/feedback`, { method: "POST", headers: { ...headers(), Prefer: "return=minimal" }, body: JSON.stringify(row) });
+  if (!r.ok) throw new Error("store_" + r.status);
+  return { stored: true };
+}
+
+export async function listFeedback(limit = 200) {
+  if (!storeConfigured()) return [];
+  const r = await fetch(`${url()}/rest/v1/feedback?select=*&order=created_at.desc&limit=${limit}`, { headers: headers() });
+  if (!r.ok) throw new Error("store_" + r.status);
+  return r.json();
+}
