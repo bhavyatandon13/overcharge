@@ -53,7 +53,7 @@ namespace Overcharge
             if (kart == null) return;
             float speed01 = Mathf.Clamp01(kart.Speed / 32f);
             bool boosting = kart.BoostTimer > 0f;
-            bool od = items != null && items.Overdrive;
+            bool od = (items != null && items.Overdrive) || kart.SuperTimer > 0f;
 
             int count = od ? 8 : boosting ? 5 : speed01 > 0.8f ? 2 : 0;
             if (count > 0) lines.Emit(count);

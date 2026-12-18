@@ -20,7 +20,7 @@ namespace Overcharge
     public class KartController : MonoBehaviour
     {
         [Header("Stats (Spark = balanced)")]
-        public float maxSpeed = 30f;       // m/s
+        public float maxSpeed = 32f;       // m/s (about 115 km/h)
         public float acceleration = 11f;
         public float turnRate = 105f;      // degrees per second at full steer
         public float brakeForce = 40f;
@@ -76,6 +76,10 @@ namespace Overcharge
 
         public void Boost(float seconds) { BoostTimer = Mathf.Max(BoostTimer, seconds); }
 
+        /// <summary>Super Boost (every 10 coins): top speed like Overdrive, without the invincibility.</summary>
+        public void SuperBoost(float seconds) { SuperTimer = Mathf.Max(SuperTimer, seconds); Boost(seconds); }
+        public float SuperTimer { get; private set; }
+
         /// <summary>Knock the kart out of control (oil = spin, EMP = stall).</summary>
         public void Stall(float seconds, bool spin)
         {
@@ -97,14 +101,16 @@ namespace Overcharge
             Speed = vF;
 
             bool boosting = BoostTimer > 0f;
-            float cap = maxSpeed * speedMultiplier * coinBonus * (overdrive ? 1.6f : boosting ? 1.45f : 1f);
+            bool super = overdrive || SuperTimer > 0f;
+            if (SuperTimer > 0f) SuperTimer -= dt;
+            float cap = maxSpeed * speedMultiplier * coinBonus * (super ? 1.6f : boosting ? 1.45f : 1f);
             var inp = (controlsLocked || StallTimer > 0f) ? default : input;
             if (StallTimer > 0f) StallTimer -= dt;
             else spinning = false;
 
             if (Grounded)
             {
-                float accel = acceleration * (overdrive ? 3f : boosting ? 2.4f : 1f);
+                float accel = acceleration * (super ? 3f : boosting ? 2.4f : 1f);
                 if (inp.throttle > 0f && vF < cap)
                     body.AddForce(fwd * accel * inp.throttle, ForceMode.Acceleration);
                 if (inp.brake > 0f)

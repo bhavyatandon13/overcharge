@@ -9,13 +9,16 @@ namespace Overcharge
     /// </summary>
     public class KartCoins : MonoBehaviour
     {
-        public const int Max = 10;
-        public const float SpeedPerCoin = 0.008f;   // +0.8% top speed per coin, +8% at 10
+        public const int Max = 20;
+        public const float SpeedPerCoin = 0.005f;   // +0.5% top speed per coin, +10% at 20
+        public const int SuperEvery = 10;           // every 10 coins collected fires a Super Boost
 
         public KartController kart;
         public int count;           // carried now (0..10)
         public int collected;       // total picked up this race (for score and garage coins)
         public event Action<int> OnChanged; // +n picked up, -n dropped
+        public event Action OnSuperBoost;
+        public int superProgress;   // coins toward the next Super Boost (0..9)
 
         public static float SpeedBonus(int coins) => 1f + SpeedPerCoin * Mathf.Clamp(coins, 0, Max);
         public static int AfterHit(int coins, int lose) => Mathf.Max(0, coins - lose);
@@ -32,6 +35,12 @@ namespace Overcharge
             if (count < Max) count++;
             kart.coinBonus = SpeedBonus(count);
             OnChanged?.Invoke(1);
+            if (++superProgress >= SuperEvery)
+            {
+                superProgress = 0;
+                kart.SuperBoost(3f);          // every 10 coins: 3 s of top speed
+                OnSuperBoost?.Invoke();
+            }
         }
 
         public void Drop(int n)
@@ -47,7 +56,7 @@ namespace Overcharge
     /// <summary>A spinning gold coin. Drive through it to collect; it comes back a few seconds later for the next lap.</summary>
     public class Coin : MonoBehaviour
     {
-        const float Respawn = 9f;
+        const float Respawn = 6f;
         Renderer rend; Collider col; float hiddenUntil, phase;
 
         public static void Create(Vector3 groundPos, Transform parent)
@@ -101,7 +110,7 @@ namespace Overcharge
             foreach (var c in path.corners)
             {
                 float inside = c.direction * (path.halfWidth - 2.4f);
-                for (int k = -2; k <= 2; k++)
+                for (int k = -3; k <= 3; k++)
                 {
                     int i = path.Wrap(c.apex + k * step);
                     Coin.Create(path.pos[i] + path.right[i] * inside, root); placed++;
@@ -109,10 +118,10 @@ namespace Overcharge
             }
 
             // Straight-line coin trails, gently weaving so you have to steer for them.
-            for (int i = 0; i < path.Count; i += step * 14)
+            for (int i = 0; i < path.Count; i += step * 8)
             {
                 if (path.cornerOf != null && path.cornerOf[i] >= 0) continue;
-                float lane = ((i / (step * 14)) % 3 - 1) * path.halfWidth * 0.45f;
+                float lane = ((i / (step * 8)) % 3 - 1) * path.halfWidth * 0.45f;
                 for (int k = 0; k < 6; k++)
                 {
                     int j = path.Wrap(i + k * step);

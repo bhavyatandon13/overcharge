@@ -122,7 +122,7 @@ namespace Overcharge
             if (kart.BoostTimer > 0f)
             {
                 var main = flame.main;
-                main.startColor = items != null && items.Overdrive ? new Color(1f, 0.85f, 0.25f) : new Color(1f, 0.45f, 0.12f);
+                main.startColor = items != null && items.Overdrive ? new Color(1f, 0.85f, 0.25f) : kart.SuperTimer > 0f ? new Color(0.3f, 0.85f, 1f) : new Color(1f, 0.45f, 0.12f);
                 flame.Emit(5);
             }
 

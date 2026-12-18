@@ -55,7 +55,8 @@ namespace Overcharge
 
             if (TouchState.Visible)
             {
-                steer += TouchState.Steer;
+                TiltSteering.Start();
+                steer += TouchState.Steer + TiltSteering.Steer(); // buttons and tilt both work
                 if (TouchState.Brake) brake = 1f; else throttle = 1f; // auto-accelerate unless braking
                 if (TouchState.Drift) drift = true;
                 if (TouchState.ItemTapped) { TouchState.ItemTapped = false; if (items != null) items.UseItem(); }

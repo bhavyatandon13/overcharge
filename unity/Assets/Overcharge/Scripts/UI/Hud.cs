@@ -36,6 +36,7 @@ namespace Overcharge
         KartCoins coins; float nextPressureToast;
         RectTransform chargeFill; Image chargeFillImg;
         GameObject welcome, howTo, pausePanel, resultPanel, rotateOverlay, itemPanel;
+        FeedbackPanel feedbackPanel;
         GameObject[] touchButtons;
         Text resultTitle, resultLabels, resultPoints, resultFooter, coachText;
         Button resultButton;
@@ -66,8 +67,9 @@ namespace Overcharge
                 {
                     UiPop.Play(hud.coinsText, d > 0 ? 1.25f : 1.4f);
                     if (d < 0) hud.Toast("Dropped " + (-d) + " coin" + (d < -1 ? "s" : "") + "!");
-                    else if (hud.coins.count == KartCoins.Max && d > 0) hud.Toast("MAX COINS!  Top speed +8%");
+                    else if (hud.coins.count == KartCoins.Max && d > 0) hud.Toast("MAX COINS!  Top speed +10%");
                 };
+            if (hud.coins != null) hud.coins.OnSuperBoost += () => { hud.Toast("SUPER BOOST!  10 coins"); Sfx.Play("overdrive", 0.8f); ChaseCamera.Shake(0.35f); };
             var slip = player.GetComponent<Slipstream>();
             if (slip != null) slip.OnSlingshot += () => { hud.Toast("SLIPSTREAM!  Slingshot!"); Sfx.Play("slip", 0.7f); ChaseCamera.Shake(0.15f); };
             race.OnFinalLapPush += () => hud.Toast("Final lap: the rivals are pushing!");
@@ -166,7 +168,11 @@ namespace Overcharge
             var drift = AddHold("BtnDrift", safe, "DRIFT", new Vector2(1, 0), new Vector2(-250, 60), 190, v => TouchState.Drift = v);
             var item = AddHold("BtnItem", safe, "ITEM", new Vector2(1, 0), new Vector2(-40, 270), 170, v => { if (v) TouchState.ItemTapped = true; });
             var over = AddHold("BtnOver", safe, "OVER-\nDRIVE", new Vector2(1, 0), new Vector2(-230, 270), 170, v => { if (v) TouchState.OverdriveTapped = true; });
-            touchButtons = new[] { left, right, brake, drift, item, over };
+            // TILT on/off: steer by rotating the phone like a steering wheel (the arrow buttons always work too).
+            var tilt = AddButton("BtnTilt", safe, TiltSteering.Enabled ? "TILT ON" : "TILT OFF", new Vector2(1, 1), new Vector2(-150, -290), new Vector2(200, 90), null, 34);
+            tilt.onClick.AddListener(() => { TiltSteering.Enabled = !TiltSteering.Enabled; tilt.GetComponentInChildren<Text>().text = TiltSteering.Enabled ? "TILT ON" : "TILT OFF"; Sfx.Play("click"); });
+            touchButtons = new[] { left, right, brake, drift, item, over, tilt.gameObject };
+            if (Application.isMobilePlatform) TiltSteering.Start(); // so the first tap (PLAY) can grant motion access on iPhone
 
             // Pause button.
             AddButton("Pause", safe, "II", TR, new Vector2(-30, -290), new Vector2(110, 90), () => TogglePause(), 54);
@@ -184,7 +190,7 @@ namespace Overcharge
             // Welcome screen.
             welcome = NewPanel("Welcome", canvasGo.transform, new Color(0.02f, 0.02f, 0.08f, 0.82f));
             var title = NewText("Title", welcome.transform, 150, TextAnchor.MiddleCenter, C, new Vector2(0, 300), new Vector2(1500, 200));
-            title.text = "OVERCHARGE"; title.color = new Color(0.3f, 1f, 1f);
+            title.text = "TURBO"; title.color = new Color(0.3f, 1f, 1f);
             var glowOutline = title.gameObject.AddComponent<Outline>(); glowOutline.effectColor = new Color(1f, 0.2f, 0.8f, 0.55f); glowOutline.effectDistance = new Vector2(6, -6);
             title.gameObject.AddComponent<UiPulse>();
             var sub = NewText("Sub", welcome.transform, 52, TextAnchor.MiddleCenter, C, new Vector2(0, 190), new Vector2(1500, 80));
@@ -209,11 +215,11 @@ namespace Overcharge
                 "<color=#4DFFFF><b>DRIFT</b></color>  Hold drift in a corner. Blue sparks, then orange: release for a mini-turbo.\n" +
                 "<color=#4DFFFF><b>ITEM BOXES</b></color>  Drive through the glowing cubes: Boost, Oil (spins the kart behind), EMP (stalls the kart ahead), Shield.\n" +
                 "<color=#4DFFFF><b>SUPERCHARGE</b></color>  Drifting, overtaking, boost pads and hits fill the bar. Full bar = Overdrive: 4 s of top speed, nothing can hit you.\n" +
-                "<color=#4DFFFF><b>COINS</b></color>  Each coin you carry adds top speed (max 10). Getting hit or crashing drops coins. The risky ones hug the inside of corners.\n" +
+                "<color=#4DFFFF><b>COINS</b></color>  Each coin you carry adds top speed (max 20). Every 10 coins fires a SUPER BOOST. Getting hit or crashing drops coins.\n" +
                 "<color=#4DFFFF><b>SLIPSTREAM</b></color>  Tuck in right behind a kart to build a tow, then slingshot past. Rivals can do it to you too.\n" +
                 "<color=#4DFFFF><b>SCORE</b></color>  Podium 1000/700/500, overtakes 50, power-up hits 100, drift boosts 25, challenge 300, time bonus.\n\n" +
                 "<color=#FFD54D><b>KEYBOARD</b></color>  W/S gas and brake   A/D steer   SPACE drift   E item   Q Overdrive   R respawn   ESC pause\n" +
-                "<color=#FFD54D><b>PHONE</b></color>  Gas is automatic. Hold < > to steer, DRIFT, BRAKE, ITEM and OVERDRIVE buttons. Landscape only.";
+                "<color=#FFD54D><b>PHONE</b></color>  Gas is automatic. Tilt the phone like a steering wheel (TILT button turns it off) or hold < >. DRIFT, BRAKE, ITEM, OVERDRIVE buttons. Landscape only.";
             howTo.SetActive(false);
 
             // Pause.
@@ -241,6 +247,7 @@ namespace Overcharge
             var rfb = AddButton("ResultFeedback", resultPanel.transform, "GIVE FEEDBACK", C, new Vector2(330, -380), new Vector2(600, 120), () => { Sfx.Play("click"); WebLinks.OpenFeedback(player != null ? player.position : 0); }, 50);
             rfb.GetComponent<Image>().color = new Color(1f, 0.3f, 0.85f, 0.95f);
             resultPanel.SetActive(false);
+            feedbackPanel = FeedbackPanel.Build(canvasGo.transform, AddButton, NewText); // pops up after each race
 
             // Portrait warning for phones.
             rotateOverlay = NewPanel("Rotate", canvasGo.transform, Color.black);
@@ -428,7 +435,7 @@ namespace Overcharge
             speedText.text = Mathf.RoundToInt(Mathf.Abs(player.kart.Speed) * 3.6f) + " <size=34>km/h</size>";
             scoreText.text = "SCORE " + GameSession.Score;
             livesText.text = "LIVES " + new string('*', Mathf.Max(0, GameSession.Lives));
-            if (coins != null) coinsText.text = "COINS " + coins.count + "<size=30> / " + KartCoins.Max + "</size>";
+            if (coins != null) coinsText.text = "COINS " + coins.count + "<size=30>/" + KartCoins.Max + "   SUPER " + coins.superProgress + "/" + KartCoins.SuperEvery + "</size>";
             UpdateGapsAndPressure();
 
             // Challenge.
@@ -532,6 +539,7 @@ namespace Overcharge
             GameSession.AddToHistory(summary.ToPast());
             coachText.text = "<color=#9aa0d8>Your AI coach is reviewing the race...</color>";
             AiClient.RequestRaceAi(summary, ShowCoach);
+            Invoke(nameof(ShowFeedbackForm), 2.5f); // feedback form appears a moment after the results
 
             var labels = new StringBuilder(); var pts = new StringBuilder();
             foreach (var l in res.lines) { labels.AppendLine(l.label); pts.AppendLine(l.points > 0 ? "+" + l.points : (l.label.StartsWith("Finished") ? "0" : "")); }
@@ -564,6 +572,8 @@ namespace Overcharge
         }
 
         /// <summary>Show Claude's coaching tips, what the notes were based on, and what changes in the next race.</summary>
+        void ShowFeedbackForm() { if (feedbackPanel != null) feedbackPanel.Show(player.position); }
+
         void ShowCoach(AiResponse r)
         {
             if (this == null || coachText == null) return; // scene already reloaded
@@ -654,7 +664,7 @@ namespace Overcharge
             r.anchoredPosition = pos; r.sizeDelta = size;
             var img = UiKit.Style(r.gameObject.AddComponent<Image>(), new Color(0.1f, 0.75f, 0.9f, 0.95f));
             r.gameObject.AddComponent<UiPress>();
-            var b = r.gameObject.AddComponent<Button>(); b.onClick.AddListener(onClick);
+            var b = r.gameObject.AddComponent<Button>(); if (onClick != null) b.onClick.AddListener(onClick);
             var t = NewText(name + "Label", r, fontSize, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, size);
             t.text = label;
             return b;
