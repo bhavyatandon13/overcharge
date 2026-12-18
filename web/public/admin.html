@@ -25,7 +25,9 @@
   <div id="msg"></div>
   <div class="cards" id="cards"></div>
   <table id="t"></table>
+  <p><button id="csvS" style="display:none">Download sessions CSV</button></p>
   <h1 style="margin-top:32px">Player feedback</h1>
+  <p><button id="csvF" style="display:none">Download feedback CSV</button></p>
   <div class="cards" id="fcards"></div>
   <table id="ft"></table>
   <script>
@@ -47,11 +49,23 @@
         d.rows.map((row) => "<tr>" + cols.map((c) => `<td>${esc(row[c])}</td>`).join("") + "</tr>").join("");
       const fs = d.feedbackSummary || { count: 0, averageRating: null };
       const again = (d.feedback || []).filter((f) => f.would_play_again === true).length;
-      document.getElementById("fcards").innerHTML = card("feedback responses", fs.count) + card("average rating / 5", fs.averageRating ?? "-") + card("would play again", again);
-      const fcols = ["created_at", "name", "device", "rating", "fun", "boring", "bugs", "would_play_again", "best_position"];
+      document.getElementById("fcards").innerHTML = card("feedback responses", fs.count) + card("verified players (feedback linked to a recorded race)", fs.verified ?? 0) + card("average rating / 5", fs.averageRating ?? "-") + card("would play again", again);
+      const fcols = ["created_at", "name", "verified_player", "races_played", "device", "rating", "fun", "boring", "bugs", "would_play_again", "best_position", "session_id"];
+      setupCsv("csvS", "overcharge-play-sessions.csv", cols, d.rows);
+      setupCsv("csvF", "overcharge-feedback.csv", fcols, d.feedback || []);
       document.getElementById("ft").innerHTML = "<tr>" + fcols.map((c) => `<th>${c}</th>`).join("") + "</tr>" +
         (d.feedback || []).map((row) => "<tr>" + fcols.map((c) => `<td>${esc(row[c])}</td>`).join("") + "</tr>").join("");
     });
+    // CSV export for the assignment (opens in Excel / Google Sheets).
+    function setupCsv(id, file, cols, rows) {
+      const b = document.getElementById(id); b.style.display = "inline-block";
+      b.onclick = () => {
+        const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+        const csv = [cols.join(",")].concat(rows.map((r) => cols.map((c) => q(r[c])).join(","))).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = file; a.click();
+      };
+    }
   </script>
 </body>
 </html>
