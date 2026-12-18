@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>OVERDRIVE - AI Logic Document</title>
+<style>
+@page { size: A4; margin: 12mm 13mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #1b1d2e; font-size: 9.2pt; line-height: 1.36; margin: 0; }
+.head { background: linear-gradient(120deg,#07071a,#1a1450 60%,#3a0d48); color: #fff; border-radius: 8px; padding: 9px 14px; display: flex; justify-content: space-between; align-items: center; }
+.head .b { font-size: 21pt; font-weight: 900; letter-spacing: 3px; color: #4dffff; text-shadow: 0 0 10px #00e5ff; }
+.head .s { font-size: 9.5pt; color: #ff8be6; }
+.head .r { text-align: right; font-size: 8.6pt; line-height: 1.5; } .head a { color: #4dffff; text-decoration: none; }
+h2 { font-size: 11.5pt; color: #10113a; margin: 9px 0 4px; padding-bottom: 2px; border-bottom: 2px solid #19b6d8; }
+p { margin: 0 0 5px; }
+table { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 3px 0 5px; }
+th { text-align: left; background: #10113a; color: #fff; padding: 3px 6px; }
+td { padding: 3px 6px; border-bottom: 1px solid #dfe3f3; vertical-align: top; }
+tr:nth-child(even) td { background: #f8f9fe; }
+ul { margin: 2px 0 5px 15px; padding: 0; } li { margin: 1px 0; }
+.flow { display: flex; gap: 4px; align-items: stretch; margin: 4px 0 6px; font-size: 8.3pt; }
+.flow div { flex: 1; background: #eef4ff; border: 1px solid #b9d6f0; border-radius: 5px; padding: 4px 6px; }
+.flow span { align-self: center; color: #19b6d8; font-weight: 900; }
+.k { color: #0a6f99; font-weight: 600; }
+</style></head><body>
+
+<div class="head">
+  <div><div class="b">OVERDRIVE</div><div class="s">AI Logic Document &middot; rationale behind the game and its AI</div></div>
+  <div class="r">Bhavya Tandon &middot; Mesa School of Business AI Game Hackathon &middot; Dec 2026<br>
+  Play (phone or laptop): <a href="https://overdrive-racer.vercel.app">overdrive-racer.vercel.app</a><br>
+  Code: <a href="https://github.com/bhavyatandon13/overdrive">github.com/bhavyatandon13/overdrive</a></div>
+</div>
+
+<h2>1. The goal and the big decisions</h2>
+<p><b>Goal:</b> a 3D kart racer anyone can open from a link on their phone, where AI makes every race feel close and personal. Each decision below follows from that goal.</p>
+<table>
+<tr><th style="width:21%">Decision</th><th style="width:27%">What I chose</th><th>Why</th></tr>
+<tr><td>Genre</td><td>Arcade kart racing, 3 laps vs 5 rivals</td><td>Easy to understand in seconds, short sessions (about 3 minutes) suit phones, and racing gives clear numbers (lap times, corners, position) for AI to analyse.</td></tr>
+<tr><td>Engine and platform</td><td>Unity 6.3 (URP), WebGL build, hosted on Vercel</td><td>Real 3D physics and lighting while still running in a browser. No app install, so testers just tap a link. Vercel also runs the server code for the AI.</td></tr>
+<tr><td>Mobile controls</td><td>Auto-accelerate, &lt; &gt; buttons, and <b>tilt steering</b></td><td>Phones have no keyboard, so gas is automatic. Tilt steering (rotate the phone like a wheel) was added after round-1 feedback; players in round 2 said the sensor is nice. It can be switched off.</td></tr>
+<tr><td>Track</td><td>One spline-based neon city circuit with 6 corners</td><td>A spline gives the AI an exact racing line and lets the game find each corner automatically, which the AI Coach needs.</td></tr>
+<tr><td>Fun systems</td><td>Drift boosts, 4 power-ups, coins and Super Boost, Overdrive, slipstream, Garage</td><td>Each gives the player a choice and a reward. Coins (+0.5% speed each, dropped when hit) and slipstream were added because testers found the middle of races dull.</td></tr>
+<tr><td>Rules</td><td>3 lives, score, timer, welcome / how-to-play screen</td><td>Required by the brief, and they give the player a clear goal and a reason to replay.</td></tr>
+</table>
+
+<h2>2. Agent 1: AI rival drivers (in the game, every frame)</h2>
+<p><b>Decision: plain maths, not an LLM.</b> Driving needs a decision 50+ times a second with no delay. An LLM call takes about a second and costs money, so the rivals use fast rules that run on the phone.</p>
+<ul>
+<li><span class="k">Racing line:</span> follow the track spline with a look-ahead that grows with speed, so they turn in smoothly at high speed.</li>
+<li><span class="k">Braking:</span> measure how sharply the spline bends ahead and slow down before tight corners, like a real driver.</li>
+<li><span class="k">Personalities:</span> Blitz and Pixel are aggressive (chase, drift, fire EMP), Nova and Zed defend (hold their line, drop Oil), Rook hunts item boxes. Different styles make each rival feel like a different person.</li>
+<li><span class="k">Rubber-banding:</span> rivals far ahead ease off slightly, and rivals far behind speed up slightly, plus a final-lap push. This keeps the pack close so every race stays competitive. It's kept small so winning still feels earned.</li>
+<li><span class="k">Commit to drifts:</span> rivals hold a drift through a corner, as players do, because a rival that never drifts looked robotic in testing.</li>
+</ul>
+
+<h2>3. Agents 2&ndash;4: Claude between races</h2>
+<p><b>Decision: use Claude only between races.</b> The gap after a race is the natural moment for analysis. There's time for a server call, and the player is reading the results screen anyway.</p>
+<div class="flow">
+<div><b>1. Race ends</b><br>Game sends a race summary: position, lap times, time lost per corner, wall hits, drifts, items.</div><span>&#10140;</span>
+<div><b>2. Vercel server</b><br>/api/race-ai validates the data and calls 3 Claude agents <b>in parallel</b> (8-second limit).</div><span>&#10140;</span>
+<div><b>3. Checked reply</b><br>Every value is checked and clamped. If anything fails, a rule-based fallback is used.</div><span>&#10140;</span>
+<div><b>4. Next race</b><br>New rival difficulty, a personal challenge, and coaching tips on the results screen.</div>
+</div>
+<table>
+<tr><th style="width:17%">Agent</th><th style="width:15%">Model</th><th style="width:33%">What it decides</th><th>Why this design</th></tr>
+<tr><td><b>2. Race Engineer</b></td><td>Claude Haiku 5.5</td><td>Rival speed (0.80&ndash;1.05), aggression, item odds and reaction time, plus a one-line reason shown to the player.</td><td>Aims to keep the player finishing 2nd&ndash;4th, the most exciting zone. It's a small structured decision, so the fastest, cheapest model is enough. The reason line makes the AI visible.</td></tr>
+<tr><td><b>3. Challenge Generator</b></td><td>Claude Haiku 5.5</td><td>One personal challenge for the next race, aimed at the player's weak spot (e.g. &ldquo;lap under 0:52&rdquo;), worth +300.</td><td>Gives a fresh goal each race. Claude may only pick from <b>6 challenge types the game can check automatically</b>, so it never invents an impossible challenge. Targets are kept fair (a lap goal is 1&ndash;8% faster than the player's best).</td></tr>
+<tr><td><b>4. AI Coach (RAG)</b></td><td>Claude Sonnet 5.5</td><td>3 short tips naming the corners where the player lost the most time, and why.</td><td>Needs better reasoning to turn data into correct advice, so it uses the stronger model. It uses RAG, so tips are based on real notes about this track rather than invented.</td></tr>
+</table>
+
+<h2>4. How RAG works in the AI Coach, and why</h2>
+<ul>
+<li><span class="k">Knowledge base:</span> a JSON note for each of the 6 real corners (found from the track's curvature, so notes always match the track), plus notes on cars, power-ups and racecraft.</li>
+<li><span class="k">Query from the race:</span> the 3 corners where the player lost the most time against the fastest rival, plus problem tags such as <i>wall_hits</i>, <i>few_drifts</i> and <i>items_unused</i>.</li>
+<li><span class="k">Retrieval:</span> BM25 keyword search written in plain JavaScript, with no vector database. The knowledge base is small and tagged, so keyword search is accurate, free and easy to explain.</li>
+<li><span class="k">Grounded answer:</span> Claude must use only the retrieved notes and return their ids. The server keeps only ids that were really retrieved, and the screen shows &ldquo;Based on: Corner 4 &hellip;&rdquo; so the player can see where each tip came from.</li>
+</ul>
+
+<h2>5. Safety, reliability and cost decisions</h2>
+<table>
+<tr><th style="width:24%">Risk</th><th style="width:38%">Decision</th><th>Why</th></tr>
+<tr><td>Leaking the API key</td><td>The key lives only on the Vercel server, never in the game files.</td><td>Anything in a WebGL build can be downloaded and read by anyone.</td></tr>
+<tr><td>Bad or wild AI output</td><td>Structured outputs (a JSON schema), then every number clamped and text cut to length.</td><td>The game can trust the reply. A wrong number can't make rivals impossible.</td></tr>
+<tr><td>Slow network or AI failure</td><td>Parallel calls, low effort, 8-second limit, and a per-agent rule-based fallback, plus offline rules in the game.</td><td>The game must never freeze or break. Players always get difficulty, a challenge and tips.</td></tr>
+<tr><td>Model refusals</td><td>Server-side fallback (<i>fallbacks: default</i>) on the Coach.</td><td>If a safety check declines, the request is retried on a fallback model automatically.</td></tr>
+<tr><td>Abuse and cost</td><td>Input validated with zod, 16 KB body limit, 30 requests per IP per 10 minutes, cheapest suitable model per agent.</td><td>Keeps costs low on a student budget and blocks junk requests.</td></tr>
+<tr><td>Proving real testing</td><td>Anonymous play sessions and in-game feedback stored in Supabase, with feedback linked to the player's races.</td><td>Evidence for user testing comes from real play, not from claims.</td></tr>
+</table>
+
+<h2>6. What testing changed, and what's next</h2>
+<p><b>Round 1 (5 players):</b> races felt dull mid-way, so I added coins, Super Boost, slipstream and tighter rivals. Phone players needed easier steering, so I added tilt steering and an in-game feedback form.
+<b>Round 2 (10 players, average 3.5/5):</b> players liked the game and the tilt sensor, and asked for <b>more speed</b> and <b>more creativity</b>. Next: higher top speed with stronger speed effects, a second track theme, new power-ups, and a short tilt tutorial for new players.</p>
+
+</body></html>
