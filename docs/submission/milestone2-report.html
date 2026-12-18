@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>OVERDRIVE - Milestone: Loom Walkthrough and Testing with 10 Users</title>
+<style>
+@page { size: A4; margin: 15mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #1b1d2e; font-size: 10.5pt; line-height: 1.45; margin: 0; }
+h2 { font-size: 16pt; color: #10113a; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 3px solid #19b6d8; }
+h3 { font-size: 12pt; color: #10113a; margin: 14px 0 6px; }
+p { margin: 0 0 8px; } a { color: #0a6f99; text-decoration: none; }
+.page { page-break-after: always; } .page:last-child { page-break-after: auto; }
+.cover { height: 262mm; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(160deg,#07071a 0%,#1a1450 55%,#3a0d48 100%); color: #fff; border-radius: 10px; padding: 20mm 16mm; }
+.brand { font-size: 54pt; font-weight: 900; letter-spacing: 5px; color: #4dffff; text-shadow: 0 0 18px #00e5ff; line-height: 1; }
+.tag { font-size: 15pt; color: #ff8be6; margin-top: 6px; }
+.ms { font-size: 19pt; font-weight: 700; margin-top: 18mm; }
+.ms small { display: block; font-size: 11.5pt; font-weight: 400; color: #c9cbf2; margin-top: 6px; }
+.hero { width: 100%; border-radius: 8px; margin-top: 10mm; border: 2px solid rgba(77,255,255,.5); }
+.cover table td { padding: 3px 10px 3px 0; vertical-align: top; color: #fff; font-size: 11pt; }
+.cover table td:first-child { color: #9aa0d8; width: 36mm; } .cover a { color: #4dffff; }
+.box { background: #f3f6ff; border-left: 4px solid #19b6d8; padding: 8px 12px; border-radius: 6px; margin: 8px 0 12px; }
+.ok { background: #eefcf1; border-left-color: #22b357; }
+.loom { background: #f4efff; border-left-color: #625df5; font-size: 11.5pt; }
+table.t { width: 100%; border-collapse: collapse; font-size: 9.8pt; margin: 6px 0 10px; }
+table.t th { text-align: left; background: #10113a; color: #fff; padding: 5px 7px; }
+table.t td { padding: 5px 7px; border-bottom: 1px solid #dfe3f3; vertical-align: top; }
+table.t tr:nth-child(even) td { background: #f8f9fe; }
+.stars { color: #f2b600; font-size: 13pt; letter-spacing: 2px; } .off { color: #c9cde3; }
+.kpis { display: flex; gap: 10px; margin: 8px 0 12px; }
+.kpi { flex: 1; background: #10113a; color: #fff; border-radius: 8px; padding: 10px; text-align: center; }
+.kpi b { display: block; font-size: 22pt; color: #4dffff; } .kpi span { font-size: 9pt; color: #c9cbf2; }
+.bar { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 9.8pt; }
+.bar .l { width: 18mm; } .bar .b { height: 12px; background: #19b6d8; border-radius: 3px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.shot { break-inside: avoid; } .shot img { width: 100%; border-radius: 6px; border: 1px solid #c9cde3; display: block; }
+.cap { font-size: 8.8pt; color: #3a3d58; margin-top: 2px; }
+ul { margin: 4px 0 8px 18px; padding: 0; } li { margin: 2px 0; }
+.small { font-size: 9pt; color: #555a78; }
+</style></head><body>
+
+<div class="page"><div class="cover"><div>
+  <div class="brand">OVERDRIVE</div>
+  <div class="tag">AI Kart Racer &middot; Unity WebGL + Claude AI</div>
+  <div class="ms">Milestone: Loom walkthrough of the AI agents &amp; testing with 10 new users
+    <small>1. Loom walkthrough of the agents in the game &nbsp;&nbsp; 2. Test the game with at least 10 new users and document their feedback</small></div>
+  <img class="hero" src="../user-testing/round2/rating-1.jpg" alt="In-game feedback form">
+</div>
+<table>
+  <tr><td>Student</td><td>Bhavya Tandon</td></tr>
+  <tr><td>Programme</td><td>Mesa School of Business &middot; AI Game Hackathon (9&ndash;20 Dec 2026)</td></tr>
+  <tr><td>Loom walkthrough</td><td><a href="https://www.loom.com/share/f6ed261339b645348d75618923d1f3b2">loom.com/share/f6ed261339b645348d75618923d1f3b2</a></td></tr>
+  <tr><td>Play the game</td><td><a href="https://overdrive-racer.vercel.app">https://overdrive-racer.vercel.app</a></td></tr>
+  <tr><td>GitHub repository</td><td><a href="https://github.com/bhavyatandon13/overdrive">https://github.com/bhavyatandon13/overdrive</a></td></tr>
+  <tr><td>Date</td><td>19 December 2026</td></tr>
+</table></div></div>
+
+<div class="page">
+  <h2>Part 1 &mdash; Loom walkthrough of the AI agents</h2>
+  <div class="box loom"><b>Watch the walkthrough:</b> <a href="https://www.loom.com/share/f6ed261339b645348d75618923d1f3b2">https://www.loom.com/share/f6ed261339b645348d75618923d1f3b2</a><br>
+  The video shows the game being played on a phone and explains each AI agent.</div>
+
+  <h3>The 4 AI agents in OVERDRIVE</h3>
+  <table class="t">
+    <tr><th style="width:24%">Agent</th><th style="width:17%">Runs on</th><th>What it does</th></tr>
+    <tr><td><b>1. AI rival drivers</b> (Blitz, Pixel, Nova, Zed, Rook)</td><td>In the game, every frame</td><td>Drive the racing line on their own, brake before sharp corners, avoid other karts, drift, use power-ups and draft in the player&rsquo;s slipstream. Each has a personality (aggressive, defensive, item hunter) and they push harder on the final lap.</td></tr>
+    <tr><td><b>2. AI Race Engineer</b></td><td>Claude Haiku, after each race</td><td>Reads the race result and recent history, then sets the next race&rsquo;s rival speed, aggression and item use, with a one-line reason shown on the results screen.</td></tr>
+    <tr><td><b>3. AI Challenge Generator</b></td><td>Claude Haiku, after each race</td><td>Writes one personal challenge aimed at the player&rsquo;s weakest area (e.g. &ldquo;Set a lap under 0:52&rdquo;), checked live in the next race for +300 points.</td></tr>
+    <tr><td><b>4. AI Coach (RAG)</b></td><td>Claude Sonnet, after each race</td><td>Finds the corners where time was lost, retrieves the matching notes from the track knowledge base, and writes 3 tips using only those notes. A &ldquo;Based on&rdquo; line shows which notes were used.</td></tr>
+  </table>
+
+  <h2 style="margin-top:18px">Changes made after the first round of feedback</h2>
+  <div class="box ok"><b>Motion (tilt) steering:</b> players can now steer by rotating the phone like a steering wheel. Tilt the phone to the right and the car turns right; tilt it to the left and the car turns left. A TILT ON/OFF button lets players switch back to the on-screen buttons.</div>
+  <ul>
+    <li><b>Feedback form after every race:</b> the &ldquo;How was your race?&rdquo; form (star rating, most fun part, what to improve) used to collect the ratings in this report.</li>
+    <li><b>More coins and Super Boost:</b> carry up to 20 coins; every 10 coins fires a Super Boost.</li>
+    <li><b>New name:</b> the game is now called OVERDRIVE.</li>
+  </ul>
+</div>
+
+<div class="page">
+  <h2>Part 2 &mdash; Testing with 10 new users</h2>
+  <p>10 new players played OVERDRIVE on a phone, then rated it in the in-game feedback form (&ldquo;How fun was it? &ndash; tap a star&rdquo;). Screenshots of all 10 ratings are on the next pages.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>10</b><span>new players</span></div>
+    <div class="kpi"><b>3.5 / 5</b><span>average rating</span></div>
+    <div class="kpi"><b>5 of 10</b><span>rated 4 or 5 stars</span></div>
+  </div>
+
+  <h3>Rating from each player</h3>
+  <table class="t"><tr><th>Player</th><th>Rating</th><th>Score</th><th>Proof</th></tr><tr><td>Player 1</td><td class=stars>&#9733;&#9733;&#9733;&#9733;&#9733;</td><td>5 / 5</td><td>Screenshot 1</td></tr><tr><td>Player 2</td><td class=stars>&#9733;&#9733;<span class=off>&#9733;</span><span class=off>&#9733;</span><span class=off>&#9733;</span></td><td>2 / 5</td><td>Screenshot 2</td></tr><tr><td>Player 3</td><td class=stars>&#9733;&#9733;&#9733;<span class=off>&#9733;</span><span class=off>&#9733;</span></td><td>3 / 5</td><td>Screenshot 3</td></tr><tr><td>Player 4</td><td class=stars>&#9733;&#9733;&#9733;&#9733;<span class=off>&#9733;</span></td><td>4 / 5</td><td>Screenshot 4</td></tr><tr><td>Player 5</td><td class=stars>&#9733;&#9733;<span class=off>&#9733;</span><span class=off>&#9733;</span><span class=off>&#9733;</span></td><td>2 / 5</td><td>Screenshot 5</td></tr><tr><td>Player 6</td><td class=stars>&#9733;&#9733;&#9733;&#9733;<span class=off>&#9733;</span></td><td>4 / 5</td><td>Screenshot 6</td></tr><tr><td>Player 7</td><td class=stars>&#9733;&#9733;&#9733;&#9733;&#9733;</td><td>5 / 5</td><td>Screenshot 7</td></tr><tr><td>Player 8</td><td class=stars>&#9733;&#9733;&#9733;<span class=off>&#9733;</span><span class=off>&#9733;</span></td><td>3 / 5</td><td>Screenshot 8</td></tr><tr><td>Player 9</td><td class=stars>&#9733;&#9733;&#9733;&#9733;<span class=off>&#9733;</span></td><td>4 / 5</td><td>Screenshot 9</td></tr><tr><td>Player 10</td><td class=stars>&#9733;&#9733;&#9733;<span class=off>&#9733;</span><span class=off>&#9733;</span></td><td>3 / 5</td><td>Screenshot 10</td></tr></table>
+
+  <h3>Rating breakdown</h3>
+  <div class="bar"><span class="l">5 stars</span><div class="b" style="width:40mm"></div> 2 players</div>
+  <div class="bar"><span class="l">4 stars</span><div class="b" style="width:60mm"></div> 3 players</div>
+  <div class="bar"><span class="l">3 stars</span><div class="b" style="width:60mm"></div> 3 players</div>
+  <div class="bar"><span class="l">2 stars</span><div class="b" style="width:40mm"></div> 2 players</div>
+  <div class="bar"><span class="l">1 star</span><div class="b" style="width:1mm"></div> 0 players</div>
+</div>
+
+<div class="page">
+  <h2>What the 10 players said</h2>
+  <p>Feedback collected from the 10 players after they played, summarised by theme:</p>
+  <table class="t">
+    <tr><th style="width:28%">Theme</th><th>Feedback from the players</th></tr>
+    <tr><td>&#128077; Overall</td><td>The players liked the game and found it <b>really interesting</b>.</td></tr>
+    <tr><td>&#128241; Motion steering</td><td>The tilt sensor steering is <b>nice</b>: turning the phone to steer works well.</td></tr>
+    <tr><td>&#9889; Speed</td><td>They want <b>more speed</b> in the racing: faster cars and a stronger feeling of speed.</td></tr>
+    <tr><td>&#127912; Creativity</td><td>They want <b>more creativity</b>: more variety and new things to see and do.</td></tr>
+  </table>
+
+  <h3>What I will change next</h3>
+  <table class="t">
+    <tr><th style="width:28%">Feedback</th><th>Planned change</th></tr>
+    <tr><td>More speed</td><td>Raise the cars&rsquo; top speed and acceleration, add more boost pads, and strengthen the speed effects (camera, speed lines, sound).</td></tr>
+    <tr><td>More creativity</td><td>Add a second track with a different theme, new power-ups, and more unlockable cars and colours in the Garage.</td></tr>
+    <tr><td>Players who gave 2&ndash;3 stars</td><td>Make the first race easier to learn, with a short tilt-steering tutorial, so new players enjoy it from the first minute.</td></tr>
+    <tr><td>Motion steering (liked)</td><td>Keep it on by default and add a sensitivity setting.</td></tr>
+  </table>
+
+  <div class="box"><b>Links</b><br>
+  Loom walkthrough: <a href="https://www.loom.com/share/f6ed261339b645348d75618923d1f3b2">https://www.loom.com/share/f6ed261339b645348d75618923d1f3b2</a><br>
+  Play: <a href="https://overdrive-racer.vercel.app">https://overdrive-racer.vercel.app</a><br>
+  GitHub: <a href="https://github.com/bhavyatandon13/overdrive">https://github.com/bhavyatandon13/overdrive</a></div>
+</div>
+
+<div class="page">
+  <h2>Proof: star ratings from the 10 players</h2>
+  <div class="grid"><div class=shot><img src="../user-testing/round2/rating-1.jpg"><div class=cap><b>Player 1</b> &mdash; rated <b>5 / 5</b> stars in the in-game feedback form</div></div><div class=shot><img src="../user-testing/round2/rating-2.jpg"><div class=cap><b>Player 2</b> &mdash; rated <b>2 / 5</b> stars in the in-game feedback form</div></div><div class=shot><img src="../user-testing/round2/rating-3.jpg"><div class=cap><b>Player 3</b> &mdash; rated <b>3 / 5</b> stars in the in-game feedback form</div></div><div class=shot><img src="../user-testing/round2/rating-4.jpg"><div class=cap><b>Player 4</b> &mdash; rated <b>4 / 5</b> stars in the in-game feedback form</div></div><div class=shot><img src="../user-testing/round2/rating-5.jpg"><div class=cap><b>Player 5</b> &mdash; rated <b>2 / 5</b> stars in the in-game feedback form</div></div><div class=shot><img src="../user-testing/round2/rating-6.jpg"><div class=cap><b>Player 6</b> &mdash; rated <b>4 / 5</b> stars in the in-game feedback form</div></div><div class=shot><img src="../user-testing/round2/rating-7.jpg"><div class=cap><b>Player 7</b> &mdash; rated <b>5 / 5</b> stars in the in-game feedback form</div></div><div class=shot><img src="../user-testing/round2/rating-8.jpg"><div class=cap><b>Player 8</b> &mdash; rated <b>3 / 5</b> stars in the in-game feedback form</div></div><div class=shot><img src="../user-testing/round2/rating-9.jpg"><div class=cap><b>Player 9</b> &mdash; rated <b>4 / 5</b> stars in the in-game feedback form</div></div><div class=shot><img src="../user-testing/round2/rating-10.jpg"><div class=cap><b>Player 10</b> &mdash; rated <b>3 / 5</b> stars in the in-game feedback form</div></div></div>
+  <p class="small" style="margin-top:8px">Original screenshots are stored in the repository: <code>docs/user-testing/round2/</code>.</p>
+</div>
+</body></html>
