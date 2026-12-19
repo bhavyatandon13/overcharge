@@ -2,10 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>OVERDRIVE - Component Map</title>
 <style>
-@page { size: A4 landscape; margin: 8mm; }
+@page { size: 297mm 210mm; margin: 8mm; } html,body{height:auto}
 body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1b1d2e; }
-.page { page-break-after: always; } .page:last-child { page-break-after: auto; }
-svg { height: 170mm; width: auto; display: block; margin: 0 auto; }
+.page { } .page:last-child { page-break-after: auto; }
+svg { height: 145mm; width: auto; display: block; margin: 0 auto; }
 svg text { font-family: "Segoe UI", Arial, sans-serif; }
 .notes { font-size: 8.6pt; margin: 4px 6px 0; line-height: 1.45; } .notes b { color: #10113a; }
 h2 { font-size: 15pt; color: #10113a; margin: 4px 0 8px; padding-bottom: 4px; border-bottom: 3px solid #6c4bd8; }
@@ -17,7 +17,7 @@ tr:nth-child(even) td { background: #f8f7fe; }
 p { font-size: 9.8pt; margin: 6px 0; }
 </style></head><body>
 
-<div class="page">
+<div class="page" style="height:175mm;overflow:hidden">
 <svg viewBox="0 0 1290 880" xmlns="http://www.w3.org/2000/svg">
 <defs>
   <marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6c4bd8"/></marker>
@@ -30,7 +30,7 @@ p { font-size: 9.8pt; margin: 6px 0; }
 <text x="30" y="42" font-size="30" font-weight="800" fill="#1b1d2e">Component Map</text>
 <line x1="292" y1="18" x2="292" y2="50" stroke="#ccc"/>
 <rect x="306" y="22" width="80" height="26" rx="6" fill="#ece6ff"/><text x="346" y="40" font-size="13" font-weight="700" fill="#5b3fc4" text-anchor="middle">Game:</text>
-<text x="400" y="41" font-size="15" fill="#333">OVERDRIVE: AI Kart Racer (Unity WebGL + Claude) &#8212; as built, Dec 2026</text>
+<text x="400" y="41" font-size="15" fill="#333">OVERDRIVE: AI Kart Racer (Unity WebGL + Claude)</text>
 
 <!-- header -->
 <rect x="28" y="66" width="1232" height="48" rx="10" fill="#6c4bd8"/>
@@ -131,25 +131,4 @@ p { font-size: 9.8pt; margin: 6px 0; }
 </div>
 </div>
 
-<div class="page">
-<h2>What changed from the earlier component map</h2>
-<p>The earlier map was the plan, made before building. This table compares each part with the finished game.</p>
-<table>
-<tr><th style="width:17%">Part of the map</th><th style="width:28%">Earlier map (plan)</th><th style="width:28%">Game as built</th><th>Status</th></tr>
-<tr><td>Game name</td><td>Overcharge</td><td>OVERDRIVE</td><td class="ch">Changed (renamed)</td></tr>
-<tr><td>Trigger</td><td>Player crosses the finish line</td><td>Same, and the player can steer by tilting the phone (added after user testing)</td><td class="new">Same + new input</td></tr>
-<tr><td>Race summary (Input)</td><td>Lap + corner times, crashes, items, position</td><td>Same, plus drifts, coins, car and the last 5 races</td><td class="ok">Correct (more data)</td></tr>
-<tr><td>Context: tracks</td><td>Corner notes for 3 tracks</td><td>1 track (Neon City): 6 corner notes + main straight</td><td class="ch">Changed: 1 track</td></tr>
-<tr><td>Context: cars</td><td>Car + mod stats</td><td>Car notes for Spark, Brick and Viper (no mods)</td><td class="ch">Changed: no mods</td></tr>
-<tr><td>Context: tips and history</td><td>Racing tips, player's last 5 races</td><td>7 racing-tip notes, last 5 races</td><td class="ok">Correct</td></tr>
-<tr><td>Validate + retrieve</td><td>Find 3 slowest corners, top 5 notes, build prompt</td><td>Same, using zod validation and BM25 search</td><td class="ok">Correct</td></tr>
-<tr><td>Generate (Claude)</td><td>Engineer: difficulty, Challenge: mission, Coach: 2&ndash;3 tips</td><td>Same 3 agents in parallel (Haiku, Haiku, Sonnet); Coach gives exactly 3 tips plus the notes it used</td><td class="ok">Correct</td></tr>
-<tr><td>Check AI answer</td><td>Valid JSON, clamp values, fallback on error</td><td>Same, plus offline rules in the game if the server can't be reached</td><td class="ok">Correct (+ offline)</td></tr>
-<tr><td>Human review: player</td><td>Player approves the AI race plan: accept difficulty, re-roll challenge</td><td>The plan is applied automatically. The player sees the reason, challenge and tips on the Results screen and rates the race in the feedback form. <b>No accept / re-roll buttons.</b></td><td class="ch">Changed</td></tr>
-<tr><td>In-game AI</td><td>Drive + fight with approved difficulty</td><td>Same, plus personalities, drifts, slipstream, rubber-banding, final-lap push</td><td class="ok">Correct</td></tr>
-<tr><td>Log play session</td><td>Logged by the backend after the AI check</td><td>The game posts each finished race to /api/log, and feedback to /api/feedback, saved in Supabase</td><td class="ch">Changed (sent by the game)</td></tr>
-<tr><td>Developer review</td><td>Reads AI logs, tunes prompts</td><td>Admin page with sessions, feedback and CSV export</td><td class="ok">Correct</td></tr>
-</table>
-<p><b>Summary:</b> the core AI flow (race summary &rarr; retrieve notes &rarr; 3 Claude agents &rarr; check &rarr; next race) is exactly as planned. The changes are scope cuts (1 track instead of 3, no car mods), the player approval step being replaced by showing the plan and collecting feedback, and new features from user testing (tilt steering, feedback form, saved sessions).</p>
-</div>
 </body></html>
