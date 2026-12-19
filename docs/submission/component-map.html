@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>OVERDRIVE - Component Map</title>
+<style>
+@page { size: A4 landscape; margin: 8mm; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1b1d2e; }
+.page { page-break-after: always; } .page:last-child { page-break-after: auto; }
+svg { height: 170mm; width: auto; display: block; margin: 0 auto; }
+svg text { font-family: "Segoe UI", Arial, sans-serif; }
+.notes { font-size: 8.6pt; margin: 4px 6px 0; line-height: 1.45; } .notes b { color: #10113a; }
+h2 { font-size: 15pt; color: #10113a; margin: 4px 0 8px; padding-bottom: 4px; border-bottom: 3px solid #6c4bd8; }
+table { width: 100%; border-collapse: collapse; font-size: 9.6pt; }
+th { text-align: left; background: #6c4bd8; color: #fff; padding: 5px 8px; }
+td { padding: 5px 8px; border-bottom: 1px solid #dfe3f3; vertical-align: top; }
+tr:nth-child(even) td { background: #f8f7fe; }
+.ok { color: #1a8f45; font-weight: 700; } .ch { color: #c07a00; font-weight: 700; } .new { color: #0a6f99; font-weight: 700; }
+p { font-size: 9.8pt; margin: 6px 0; }
+</style></head><body>
+
+<div class="page">
+<svg viewBox="0 0 1290 880" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6c4bd8"/></marker>
+  <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d99a00"/></marker>
+  <marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22a35a"/></marker>
+  <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d8fc0"/></marker>
+</defs>
+
+<!-- title -->
+<text x="30" y="42" font-size="30" font-weight="800" fill="#1b1d2e">Component Map</text>
+<line x1="292" y1="18" x2="292" y2="50" stroke="#ccc"/>
+<rect x="306" y="22" width="80" height="26" rx="6" fill="#ece6ff"/><text x="346" y="40" font-size="13" font-weight="700" fill="#5b3fc4" text-anchor="middle">Game:</text>
+<text x="400" y="41" font-size="15" fill="#333">OVERDRIVE: AI Kart Racer (Unity WebGL + Claude) &#8212; as built, Dec 2026</text>
+
+<!-- header -->
+<rect x="28" y="66" width="1232" height="48" rx="10" fill="#6c4bd8"/>
+<rect x="32" y="70" width="184" height="40" rx="7" fill="#ece6ff"/>
+<text x="124" y="87" font-size="14" font-weight="700" fill="#5b3fc4" text-anchor="middle">Actor</text>
+<text x="124" y="103" font-size="11" fill="#5b3fc4" text-anchor="middle">(Role)</text>
+<g font-size="15" font-weight="700" fill="#fff" text-anchor="middle">
+<text x="306" y="96">Trigger</text><text x="479" y="96">Input</text><text x="652" y="96">Context</text>
+<text x="825" y="96">Processing</text><text x="998" y="96">AI</text><text x="1171" y="96">Output</text></g>
+
+<!-- grid -->
+<rect x="28" y="116" width="1232" height="748" fill="#faf9ff" stroke="#e1dcf3"/>
+<rect x="28" y="116" width="192" height="748" fill="#f1eefc"/>
+<g stroke="#e1dcf3">
+<line x1="220" y1="116" x2="220" y2="864"/><line x1="393" y1="116" x2="393" y2="864"/><line x1="566" y1="116" x2="566" y2="864"/>
+<line x1="739" y1="116" x2="739" y2="864"/><line x1="912" y1="116" x2="912" y2="864"/><line x1="1085" y1="116" x2="1085" y2="864"/>
+<line x1="28" y1="204" x2="1260" y2="204"/><line x1="28" y1="318" x2="1260" y2="318"/><line x1="28" y1="454" x2="1260" y2="454"/>
+<line x1="28" y1="568" x2="1260" y2="568"/><line x1="28" y1="673" x2="1260" y2="673"/><line x1="28" y1="764" x2="1260" y2="764"/></g>
+
+<!-- actors -->
+<g font-size="15" font-weight="700" fill="#1b1d2e">
+<circle cx="52" cy="160" r="12" fill="none" stroke="#6c4bd8" stroke-width="1.6"/><text x="52" y="165" font-size="11" fill="#6c4bd8" text-anchor="middle">P</text><text x="73" y="157">Player</text>
+<circle cx="52" cy="261" r="12" fill="none" stroke="#6c4bd8" stroke-width="1.6"/><text x="52" y="266" font-size="11" fill="#6c4bd8" text-anchor="middle">G</text><text x="73" y="258">Game Client</text>
+<circle cx="52" cy="386" r="12" fill="none" stroke="#6c4bd8" stroke-width="1.6"/><text x="52" y="391" font-size="11" fill="#6c4bd8" text-anchor="middle">B</text><text x="73" y="383">Backend</text>
+<circle cx="52" cy="511" r="12" fill="none" stroke="#6c4bd8" stroke-width="1.6"/><text x="52" y="516" font-size="11" fill="#6c4bd8" text-anchor="middle">C</text><text x="73" y="508">Context</text>
+<circle cx="52" cy="620" r="12" fill="none" stroke="#6c4bd8" stroke-width="1.6"/><text x="52" y="625" font-size="11" fill="#6c4bd8" text-anchor="middle">A</text><text x="73" y="617">AI Model</text>
+<circle cx="52" cy="718" r="12" fill="none" stroke="#6c4bd8" stroke-width="1.6"/><text x="52" y="723" font-size="11" fill="#6c4bd8" text-anchor="middle">I</text><text x="73" y="715">In-game AI</text>
+<circle cx="52" cy="814" r="12" fill="none" stroke="#6c4bd8" stroke-width="1.6"/><text x="52" y="819" font-size="11" fill="#6c4bd8" text-anchor="middle">H</text><text x="73" y="811">Human Review</text></g>
+<g font-size="11.5" fill="#666">
+<text x="73" y="174">Racer (human)</text><text x="73" y="275">Unity WebGL game</text>
+<text x="73" y="400">Vercel serverless API</text><text x="73" y="525">Data sources (RAG)</text>
+<text x="73" y="634">Claude Haiku + Sonnet</text><text x="73" y="732">5 rival drivers</text>
+<text x="73" y="828">Player + developer</text></g>
+
+<!-- boxes -->
+<g font-size="12" text-anchor="middle" fill="#1b1d2e">
+<!-- P trigger -->
+<rect x="230" y="134" width="154" height="50" rx="6" fill="#ece6ff" stroke="#c9bdf0"/>
+<text x="307" y="153" font-weight="700">Races &amp; crosses</text><text x="307" y="167" font-weight="700">the finish line</text><text x="307" y="180" font-size="10.5">tilt or touch steering</text>
+<!-- G input -->
+<rect x="400" y="226" width="160" height="72" rx="6" fill="#ece6ff" stroke="#c9bdf0"/>
+<text x="480" y="244" font-weight="700">Builds race summary</text><text x="480" y="259" font-size="10.5">lap + corner times, wall hits,</text><text x="480" y="273" font-size="10.5">drifts, items, coins, position,</text><text x="480" y="287" font-size="10.5">car + last 5 races</text>
+<!-- G processing: offline -->
+<rect x="745" y="250" width="160" height="50" rx="6" fill="#fff" stroke="#c9bdf0" stroke-dasharray="5 3"/>
+<text x="825" y="270" font-weight="700">Offline rules</text><text x="825" y="285" font-size="10.5">if the server can't be reached</text>
+<!-- G output -->
+<rect x="1096" y="220" width="150" height="74" rx="6" fill="#e2f6e9" stroke="#22a35a" stroke-width="1.5"/>
+<text x="1171" y="238" font-weight="700">Next race starts</text><text x="1171" y="253" font-size="10.5">new rival difficulty +</text><text x="1171" y="267" font-size="10.5">AI CHALLENGE in HUD;</text><text x="1171" y="281" font-size="10.5">Coach tips on Results</text>
+<!-- B processing -->
+<rect x="745" y="328" width="160" height="56" rx="6" fill="#ece6ff" stroke="#c9bdf0"/>
+<text x="825" y="345" font-weight="700">Validate + retrieve</text><text x="825" y="360" font-size="10.5">zod check, 3 slowest corners,</text><text x="825" y="374" font-size="10.5">BM25: top 5 notes, prompts</text>
+<rect x="745" y="392" width="160" height="56" rx="6" fill="#ece6ff" stroke="#c9bdf0"/>
+<text x="825" y="409" font-weight="700">Check AI answer</text><text x="825" y="424" font-size="10.5">JSON schema, clamp values,</text><text x="825" y="438" font-size="10.5">fallback per agent on error</text>
+<!-- B output: database -->
+<rect x="1096" y="384" width="150" height="58" rx="6" fill="#e6f4fb" stroke="#1d8fc0"/>
+<text x="1171" y="401" font-weight="700">Save to Supabase</text><text x="1171" y="416" font-size="10.5">play sessions (/api/log)</text><text x="1171" y="430" font-size="10.5">+ feedback (/api/feedback)</text>
+<!-- C context -->
+<rect x="572" y="470" width="162" height="84" rx="6" fill="#ece6ff" stroke="#c9bdf0"/>
+<g text-anchor="start" font-size="10.5"><text x="581" y="488">&#8226; Neon City: 6 corner notes</text><text x="590" y="501">+ main straight</text><text x="581" y="515">&#8226; 3 car notes (Spark, Brick, Viper)</text><text x="581" y="529">&#8226; 7 racing tips</text><text x="581" y="543">&#8226; Player's last 5 races</text></g>
+<!-- A AI -->
+<rect x="918" y="580" width="160" height="80" rx="6" fill="#ece6ff" stroke="#c9bdf0"/>
+<text x="998" y="597" font-weight="700">Generate (Claude, parallel)</text><text x="998" y="612" font-size="10.5">Engineer (Haiku): difficulty</text><text x="998" y="626" font-size="10.5">Challenge (Haiku): 1 mission</text><text x="998" y="640" font-size="10.5">Coach (Sonnet): 3 tips + notes</text><text x="998" y="653" font-size="10" fill="#666">8-second limit</text>
+<!-- I AI -->
+<rect x="918" y="686" width="160" height="62" rx="6" fill="#ece6ff" stroke="#c9bdf0"/>
+<text x="998" y="703" font-weight="700">Drive + fight</text><text x="998" y="718" font-size="10.5">uses new difficulty; racing line,</text><text x="998" y="732" font-size="10.5">braking, drifts, power-ups,</text><text x="998" y="745" font-size="10.5">personalities, rubber-banding</text>
+<!-- I output -->
+<rect x="1096" y="690" width="150" height="50" rx="6" fill="#e2f6e9" stroke="#22a35a" stroke-width="1.5"/>
+<text x="1171" y="710" font-weight="700">Rivals race at new</text><text x="1171" y="726" font-weight="700">speed + aggression</text>
+<!-- H processing -->
+<rect x="742" y="778" width="166" height="66" rx="6" fill="#fff5d9" stroke="#d99a00" stroke-width="1.5"/>
+<text x="825" y="795" font-weight="700">Player sees AI plan</text><text x="825" y="810" font-size="10.5">Results: &#8220;Next race&#8221; reason,</text><text x="825" y="824" font-size="10.5">next challenge, Coach tips</text><text x="825" y="838" font-size="10.5">with &#8220;Based on&#8221; notes</text>
+<!-- H output -->
+<rect x="1096" y="778" width="150" height="66" rx="6" fill="#fff5d9" stroke="#d99a00" stroke-dasharray="5 3" stroke-width="1.5"/>
+<text x="1171" y="795" font-weight="700">Feedback + review</text><text x="1171" y="810" font-size="10.5">player rates the race;</text><text x="1171" y="824" font-size="10.5">developer reads admin page,</text><text x="1171" y="838" font-size="10.5">tunes prompts</text>
+</g>
+
+<!-- arrows -->
+<g fill="none" stroke-width="1.6">
+<path d="M384,159 H480 V224" stroke="#6c4bd8" marker-end="url(#mp)"/>
+<path d="M480,298 V356 H743" stroke="#6c4bd8" marker-end="url(#mp)"/>
+<path d="M653,470 V370 H743" stroke="#6c4bd8" marker-end="url(#mp)"/>
+<path d="M905,350 H998 V578" stroke="#6c4bd8" marker-end="url(#mp)"/>
+<path d="M918,628 H912 V420 H907" stroke="#6c4bd8" marker-end="url(#mp)"/>
+<path d="M560,284 H743" stroke="#6c4bd8" stroke-dasharray="5 3" marker-end="url(#mp)"/>
+<path d="M905,284 H1094" stroke="#6c4bd8" stroke-dasharray="5 3" marker-end="url(#mp)"/>
+<path d="M825,448 V776" stroke="#d99a00" marker-end="url(#ma)"/>
+<path d="M908,800 H998 V750" stroke="#d99a00" marker-end="url(#ma)"/>
+<path d="M908,826 H1088 V258 H1094" stroke="#22a35a" marker-end="url(#mg)"/>
+<path d="M1078,715 H1094" stroke="#22a35a" marker-end="url(#mg)"/>
+<path d="M540,226 V212 H1266 V400 H1248" stroke="#1d8fc0" stroke-dasharray="5 3" marker-end="url(#mb)"/>
+<path d="M1246,812 H1256 V428 H1248" stroke="#1d8fc0" stroke-dasharray="5 3" marker-end="url(#mb)"/>
+</g>
+</svg>
+<div class="notes">
+<b>How to read it:</b> follow the arrows from the Trigger (the player finishes a race) to the Output (the next race is set up around that player). Dashed purple = offline fallback; dashed blue = data saved for review.<br>
+<b>Context given to the AI:</b> RAG notes for the player's 3 slowest corners (one track, Neon City), car notes, racing tips and the player's last 5 races.<br>
+<b>Processing vs AI:</b> the backend validates, retrieves and checks; only Claude creates the difficulty, challenge and tips. <b>Human review (amber):</b> the player sees the AI plan and rates the race; the developer reviews sessions and feedback on the admin page.
+</div>
+</div>
+
+<div class="page">
+<h2>What changed from the earlier component map</h2>
+<p>The earlier map was the plan, made before building. This table compares each part with the finished game.</p>
+<table>
+<tr><th style="width:17%">Part of the map</th><th style="width:28%">Earlier map (plan)</th><th style="width:28%">Game as built</th><th>Status</th></tr>
+<tr><td>Game name</td><td>Overcharge</td><td>OVERDRIVE</td><td class="ch">Changed (renamed)</td></tr>
+<tr><td>Trigger</td><td>Player crosses the finish line</td><td>Same, and the player can steer by tilting the phone (added after user testing)</td><td class="new">Same + new input</td></tr>
+<tr><td>Race summary (Input)</td><td>Lap + corner times, crashes, items, position</td><td>Same, plus drifts, coins, car and the last 5 races</td><td class="ok">Correct (more data)</td></tr>
+<tr><td>Context: tracks</td><td>Corner notes for 3 tracks</td><td>1 track (Neon City): 6 corner notes + main straight</td><td class="ch">Changed: 1 track</td></tr>
+<tr><td>Context: cars</td><td>Car + mod stats</td><td>Car notes for Spark, Brick and Viper (no mods)</td><td class="ch">Changed: no mods</td></tr>
+<tr><td>Context: tips and history</td><td>Racing tips, player's last 5 races</td><td>7 racing-tip notes, last 5 races</td><td class="ok">Correct</td></tr>
+<tr><td>Validate + retrieve</td><td>Find 3 slowest corners, top 5 notes, build prompt</td><td>Same, using zod validation and BM25 search</td><td class="ok">Correct</td></tr>
+<tr><td>Generate (Claude)</td><td>Engineer: difficulty, Challenge: mission, Coach: 2&ndash;3 tips</td><td>Same 3 agents in parallel (Haiku, Haiku, Sonnet); Coach gives exactly 3 tips plus the notes it used</td><td class="ok">Correct</td></tr>
+<tr><td>Check AI answer</td><td>Valid JSON, clamp values, fallback on error</td><td>Same, plus offline rules in the game if the server can't be reached</td><td class="ok">Correct (+ offline)</td></tr>
+<tr><td>Human review: player</td><td>Player approves the AI race plan: accept difficulty, re-roll challenge</td><td>The plan is applied automatically. The player sees the reason, challenge and tips on the Results screen and rates the race in the feedback form. <b>No accept / re-roll buttons.</b></td><td class="ch">Changed</td></tr>
+<tr><td>In-game AI</td><td>Drive + fight with approved difficulty</td><td>Same, plus personalities, drifts, slipstream, rubber-banding, final-lap push</td><td class="ok">Correct</td></tr>
+<tr><td>Log play session</td><td>Logged by the backend after the AI check</td><td>The game posts each finished race to /api/log, and feedback to /api/feedback, saved in Supabase</td><td class="ch">Changed (sent by the game)</td></tr>
+<tr><td>Developer review</td><td>Reads AI logs, tunes prompts</td><td>Admin page with sessions, feedback and CSV export</td><td class="ok">Correct</td></tr>
+</table>
+<p><b>Summary:</b> the core AI flow (race summary &rarr; retrieve notes &rarr; 3 Claude agents &rarr; check &rarr; next race) is exactly as planned. The changes are scope cuts (1 track instead of 3, no car mods), the player approval step being replaced by showing the plan and collecting feedback, and new features from user testing (tilt steering, feedback form, saved sessions).</p>
+</div>
+</body></html>
